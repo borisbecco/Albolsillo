@@ -1,7 +1,7 @@
-// Navegación: 4 secciones con sus vistas (README del handoff → "Navegación: 4 secciones").
+// Navegación: 4 secciones con sus vistas (prototipo v16: Mi dinero, Planificar, Pagos y Análisis).
 
 export type ViewId = "dash" | "mov" | "acc" | "budget" | "plan" | "proj" | "goals" | "inv" | "shared" | "debts" | "cal" | "rep";
-export type GroupId = "dia" | "gplan" | "deudas" | "analisis";
+export type GroupId = "dinero" | "gplan" | "pagos" | "analisis";
 
 export type View = { id: ViewId; label: string; icon: string; href: string };
 export type Group = { id: GroupId; label: string; short: string; icon: string; views: ViewId[] };
@@ -13,18 +13,18 @@ export const VIEWS: Record<ViewId, View> = {
   budget: { id: "budget", label: "Presupuesto", icon: "donut_large", href: "/presupuesto" },
   plan: { id: "plan", label: "Plan de pagos", icon: "task_alt", href: "/plan" },
   proj: { id: "proj", label: "Proyección", icon: "query_stats", href: "/proyeccion" },
-  goals: { id: "goals", label: "Metas de ahorro", icon: "flag", href: "/metas" },
+  goals: { id: "goals", label: "Metas", icon: "flag", href: "/metas" },
   inv: { id: "inv", label: "Inversiones", icon: "trending_up", href: "/inversiones" },
-  shared: { id: "shared", label: "Gastos compartidos", icon: "group", href: "/compartidos" },
-  debts: { id: "debts", label: "Tarjetas y deudas", icon: "credit_card", href: "/deudas" },
+  shared: { id: "shared", label: "Compartidos", icon: "group", href: "/compartidos" },
+  debts: { id: "debts", label: "Mis obligaciones", icon: "credit_card", href: "/deudas" },
   cal: { id: "cal", label: "Vencimientos", icon: "calendar_month", href: "/vencimientos" },
   rep: { id: "rep", label: "Reportes", icon: "bar_chart", href: "/reportes" },
 };
 
 export const GROUPS: Group[] = [
-  { id: "dia", label: "Día a día", short: "Día a día", icon: "home", views: ["dash", "mov", "acc", "budget"] },
-  { id: "gplan", label: "Planificación", short: "Planificar", icon: "event_note", views: ["plan", "proj", "goals", "inv", "shared"] },
-  { id: "deudas", label: "Deudas", short: "Deudas", icon: "credit_card", views: ["debts", "cal"] },
+  { id: "dinero", label: "Mi dinero", short: "Mi dinero", icon: "account_balance_wallet", views: ["dash", "mov", "acc", "shared"] },
+  { id: "gplan", label: "Planificar", short: "Planificar", icon: "event_note", views: ["budget", "proj", "goals", "inv"] },
+  { id: "pagos", label: "Deudas y pagos", short: "Pagos", icon: "payments", views: ["debts", "plan", "cal"] },
   { id: "analisis", label: "Análisis", short: "Análisis", icon: "bar_chart", views: ["rep"] },
 ];
 
@@ -111,7 +111,7 @@ export const EMPTY: Partial<Record<ViewId, EmptyCopy>> = {
     icon: "calendar_month",
     title: "Sin vencimientos cargados",
     text: "Cuando agregues tarjetas, préstamos o gastos fijos, sus fechas de pago aparecen en el calendario.",
-    cta: { label: "Ir a Tarjetas y deudas", icon: "credit_card", action: "toDebts" },
+    cta: { label: "Ir a Mis obligaciones", icon: "credit_card", action: "toDebts" },
   },
   rep: {
     icon: "bar_chart",

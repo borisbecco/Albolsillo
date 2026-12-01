@@ -146,15 +146,15 @@ export const HELP: HelpTopic[] = [
       ],
       [
         "¿Qué hago cuando me llega el resumen nuevo?",
-        "En Tarjetas y deudas, tocá Cargar resumen nuevo en la tarjeta y copiá el saldo, el mínimo y las fechas. Lo que habías pagado vuelve a cero y las cuotas sin interés avanzan un mes.",
+        "En Mis obligaciones, tocá Cargar resumen nuevo en la tarjeta y copiá el saldo, el mínimo y las fechas. Lo que habías pagado vuelve a cero y las cuotas sin interés avanzan un mes.",
       ],
       [
         "¿Cómo agrego o cambio una tarjeta?",
-        "En Tarjetas y deudas, tocá Agregar tarjeta. Para cambiar los datos o borrarla, tocá el lápiz en la tarjeta.",
+        "En Mis obligaciones, tocá Agregar tarjeta. Para cambiar los datos o borrarla, tocá el lápiz en la tarjeta.",
       ],
       [
         "¿Cómo cargo un préstamo?",
-        "En Tarjetas y deudas › Préstamos, tocá Agregar préstamo. Poné la entidad, la cuota, cuántas cuotas son y cuántas ya pagaste. La cuota entra en el plan del mes.",
+        "En Mis obligaciones › Préstamos, tocá Agregar préstamo. Poné la entidad, la cuota, cuántas cuotas son y cuántas ya pagaste. La cuota entra en el plan del mes.",
       ],
       [
         "¿Cómo registro la cuota de un préstamo?",

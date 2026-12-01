@@ -107,7 +107,7 @@ function Flow({ initialCard, onClose }: { initialCard: string | null; onClose: (
                 </select>
               </label>
             ) : (
-              <span className={m.note}>Primero agregá la tarjeta en Tarjetas y deudas.</span>
+              <span className={m.note}>Primero agregá la tarjeta en Mis obligaciones.</span>
             )}
             <button
               className={m.drop}

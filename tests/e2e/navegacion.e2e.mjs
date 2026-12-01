@@ -33,7 +33,7 @@ run("Navegación", async ({ check, ctx }) => {
 
   const page = await login(ctx, u, { height: 860 });
   await page.waitForTimeout(800);
-  const sub = "main nav[aria-label='Día a día']";
+  const sub = "main nav[aria-label='Mi dinero']";
   let a = await aligned(page, `${sub} > span`, `${sub} a[aria-current=page]`);
   check("indicador de pestañas alineado al entrar", a === true, String(a));
   a = await aligned(page, "aside > span", "aside a[aria-current=page] [data-ind]");
@@ -61,7 +61,7 @@ run("Navegación", async ({ check, ctx }) => {
   await page.waitForURL("**/deudas");
   await page.waitForTimeout(600);
   check("indicador lateral en Deudas", (await aligned(page, "aside > span", "aside a[aria-current=page] [data-ind]")) === true);
-  check("pestañas de Deudas alineadas", (await aligned(page, "main nav[aria-label='Deudas'] > span", "main nav[aria-label='Deudas'] a[aria-current=page]")) === true);
+  check("pestañas de Deudas alineadas", (await aligned(page, "main nav[aria-label='Deudas y pagos'] > span", "main nav[aria-label='Deudas y pagos'] a[aria-current=page]")) === true);
 
   // Celular
   await page.setViewportSize({ width: 390, height: 800 });
@@ -69,9 +69,9 @@ run("Navegación", async ({ check, ctx }) => {
   await page.waitForSelector("nav[aria-label=Secciones] a[aria-current=page]", { timeout: 20000 });
   await page.waitForTimeout(800);
   check("barra de abajo marca al instante", (await clickNow(page, "nav[aria-label=Secciones] a", "Planificar")) === "page");
-  await page.waitForURL("**/plan");
+  await page.waitForURL("**/presupuesto");
   await page.waitForTimeout(600);
-  const subM = "main nav[aria-label='Planificación']";
+  const subM = "main nav[aria-label='Planificar']";
   a = await aligned(page, `${subM} > span`, `${subM} a[aria-current=page]`);
   check("pestañas en el celular alineadas", a === true, String(a));
   check("sin errores", !ctx.errors.length, ctx.errors.join(" | "));
