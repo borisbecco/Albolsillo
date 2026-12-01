@@ -897,3 +897,49 @@ button.face {
   font-size: 13px;
   color: var(--mut);
 }
+
+/* Estado del resumen y de los préstamos (v16) */
+.cardStatus,
+.loanFigures {
+  display: grid;
+  gap: 8px;
+}
+
+.cardStatus {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--elev);
+}
+
+.loanFigures {
+  grid-template-columns: repeat(3, auto);
+  column-gap: 16px;
+}
+
+.cardStatus > span,
+.loanFigures > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cardStatus small,
+.loanFigures small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.cardStatus strong,
+.loanFigures strong {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cardStatus em {
+  font-style: normal;
+  font-size: 12px;
+}

@@ -153,9 +153,19 @@ export function DebtsView() {
                     {l.n}/{l.of} cuotas
                   </span>
                 </div>
-                <div className={d.loanBal}>
-                  <strong>{formatMoney(Number(l.balance), "ARS")}</strong>
-                  <span>saldo restante</span>
+                <div className={d.loanFigures}>
+                  <span>
+                    <small>Pediste</small>
+                    <strong>{formatMoney(Number(l.installment) * l.of, "ARS")}</strong>
+                  </span>
+                  <span>
+                    <small>Pagaste</small>
+                    <strong>{formatMoney(Number(l.installment) * l.n, "ARS")}</strong>
+                  </span>
+                  <span>
+                    <small>Te falta</small>
+                    <strong>{formatMoney(Number(l.balance), "ARS")}</strong>
+                  </span>
                 </div>
                 <div className={d.loanActions}>
                   <span className={d.status} style={{ color: st.color, background: `color-mix(in oklch, ${st.color} 16%, transparent)` }}>
@@ -235,7 +245,7 @@ export function DebtsView() {
 /** Lo pagado del resumen vigente, las compras nuevas del ciclo y las acciones de la tarjeta. */
 function CardCycle({ card }: { card: CardDto }) {
   const { month, isPastMonth, setDebtSheet } = useShell();
-  const { transactions, toDisplay, user } = useDebtsData();
+  const { transactions, toDisplay, user, rate } = useDebtsData();
   const start = card.cycle_start ?? `${month}-01`;
   const buys = transactions
     .filter((t) => t.card_id === card.id && t.type === "out" && t.date >= start && (t.installment_number ?? 1) === 1)
@@ -245,16 +255,38 @@ function CardCycle({ card }: { card: CardDto }) {
   const bal = Number(card.balance);
   const usd = Number(card.balance_usd);
   const covered = bal > 0 && paid >= bal - 0.005 && paidUsd >= usd - 0.005;
+  const r = rate ?? 0;
+  const total = bal + usd * r;
+  const paidAll = paid + paidUsd * r;
+  const left = Math.max(0, total - paidAll);
+  const due = dueInfo(month, card.due_day, covered);
   return (
     <div className={d.cycle}>
-      {(paid > 0 || paidUsd > 0) && (
+      <div className={d.cardStatus}>
+        <span>
+          <small>Saldo del resumen</small>
+          <strong>{formatMoney(total, "ARS")}</strong>
+        </span>
+        <span>
+          <small>Pagaste</small>
+          <strong>{formatMoney(paidAll, "ARS")}</strong>
+        </span>
+        <span>
+          <small>Te falta pagar</small>
+          <strong style={{ color: left < 1 ? "var(--pos)" : undefined }}>{formatMoney(left, "ARS")}</strong>
+        </span>
+        <span>
+          <small>Vencimiento</small>
+          <strong>
+            {card.due_day} {MONTH_SHORT[Number(month.slice(5)) - 1]}
+          </strong>
+          <em style={{ color: due.color }}>{due.label}</em>
+        </span>
+      </div>
+      {covered && (
         <div className={d.cardNote}>
-          <span className="material-symbols-rounded">{covered ? "task_alt" : "payments"}</span>
-          <span>
-            {covered
-              ? "Pagaste este resumen. Cuando cierre el próximo, cargalo acá: lo pagado vuelve a cero y las cuotas avanzan un mes."
-              : `Ya pagaste ${formatMoney(paid, "ARS")}${paidUsd ? ` y ${formatMoney(paidUsd, "USD")}` : ""} · faltan ${formatMoney(Math.max(0, bal - paid), "ARS")}`}
-          </span>
+          <span className="material-symbols-rounded">task_alt</span>
+          <span>Pagaste este resumen. Cuando cierre el próximo, cargalo acá: lo pagado vuelve a cero y las cuotas avanzan un mes.</span>
         </div>
       )}
       {buys > 0 && (
