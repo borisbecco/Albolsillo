@@ -16,6 +16,16 @@ const Body = z.object({
   date: z.iso.date().optional(),
 });
 
+// GET /goals/:id/contributions: los aportes registrados, del más nuevo al más viejo.
+export const GET = handle(async (req: Request, { params }: Ctx) => {
+  const userId = await requireUserId(req);
+  const { id } = await params;
+  const goal = await prisma.goal.findFirst({ where: { id, userId, deletedAt: null }, select: { id: true } });
+  if (!goal) throw new ApiError(404, "not_found", "No encontramos esa meta.");
+  const list = await prisma.goalContribution.findMany({ where: { goalId: id, userId, deletedAt: null }, orderBy: [{ date: "desc" }, { createdAt: "desc" }] });
+  return Response.json({ contributions: list.map((c) => ({ id: c.id, amount: c.amount.toFixed(2), date: c.date.toISOString().slice(0, 10) })) });
+});
+
 // POST /goals/:id/contributions: suma un aporte a la meta.
 export const POST = handle(async (req: Request, { params }: Ctx) => {
   const userId = await requireUserId(req);

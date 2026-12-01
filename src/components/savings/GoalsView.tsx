@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { formatMoney, maskAmountEvent, parseAmount, toDecimal, type Currency } from "@/lib/money";
-import { MONTH_FULL, addMonths, currentMonth } from "@/lib/month";
+import { formatMoney, maskAmountEvent, parseAmount, toDecimal, toInput, type Currency } from "@/lib/money";
+import { api } from "@/lib/api-client";
+import { MONTH_FULL, MONTH_SHORT, addMonths, currentMonth } from "@/lib/month";
 import { EMPTY } from "@/lib/nav";
 import type { GoalDto } from "@/lib/savings";
 import { useData } from "@/components/data/DataContext";
@@ -66,8 +67,35 @@ export function GoalsView() {
 
 function GoalCard({ goal, hue, monthsLeft: ml, need, left }: { goal: GoalDto; hue: number; monthsLeft: number; need: number; left: number }) {
   const { flash } = useShell();
-  const { contribute, deleteGoal } = useData();
+  const { contribute, deleteGoal, saveGoal } = useData();
   const [amount, setAmount] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [eName, setEName] = useState(goal.name);
+  const [eTarget, setETarget] = useState(toInput(Number(goal.target)));
+  const [eDue, setEDue] = useState(goal.due_month ?? "");
+  const [hist, setHist] = useState<{ id: string; amount: string; date: string }[] | null>(null);
+  const [histOpen, setHistOpen] = useState(false);
+
+  const loadHist = async () => {
+    try {
+      setHist((await api<{ contributions: { id: string; amount: string; date: string }[] }>(`/goals/${goal.id}/contributions`)).contributions);
+    } catch {
+      setHist([]);
+    }
+  };
+  const toggleHist = () => {
+    if (!histOpen && !hist) void loadHist();
+    setHistOpen((v) => !v);
+  };
+  const saveEdit = async () => {
+    const t = parseAmount(eTarget);
+    if (!eName.trim() || !t) return flash("Completá nombre y monto");
+    const ok = await saveGoal(goal.id, { name: eName.trim(), icon: goal.icon, target: toDecimal(t), currency: goal.currency, due_month: eDue || null });
+    if (ok) {
+      flash("Meta actualizada");
+      setEditing(false);
+    }
+  };
   const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const p = Number(goal.target) ? Number(goal.saved) / Number(goal.target) : 0;
@@ -83,6 +111,7 @@ function GoalCard({ goal, hue, monthsLeft: ml, need, left }: { goal: GoalDto; hu
     setBusy(false);
     if (!g) return;
     setAmount("");
+    if (hist) void loadHist();
     if (Number(g.saved) >= Number(g.target) && !done) flash(`¡Cumpliste "${g.name}"!`, "meta");
     else flash(`Aporte sumado a ${g.name}`, "ingreso");
   };
@@ -113,6 +142,33 @@ function GoalCard({ goal, hue, monthsLeft: ml, need, left }: { goal: GoalDto; hu
           <strong style={{ color: done ? "var(--pos)" : "var(--fg)" }}>{Math.round(p * 100)}%</strong>
         </div>
       </div>
+      <button className={`${s.goalEdit} material-symbols-rounded`} title="Editar meta" aria-label="Editar meta" onClick={() => setEditing((v) => !v)}>
+        edit
+      </button>
+      {editing && (
+        <div className={s.goalForm}>
+          <label>
+            Nombre
+            <input value={eName} onChange={(e) => setEName(e.target.value)} maxLength={60} />
+          </label>
+          <label>
+            Objetivo ({goal.currency === "USD" ? "US$" : "$"})
+            <input value={eTarget} onChange={(e) => setETarget(maskAmountEvent(e))} inputMode="decimal" />
+          </label>
+          <label>
+            Fecha
+            <input type="month" value={eDue} onChange={(e) => setEDue(e.target.value)} />
+          </label>
+          <div className={s.goalFormBtns}>
+            <button type="button" onClick={() => setEditing(false)}>
+              Cancelar
+            </button>
+            <button type="button" data-primary onClick={() => void saveEdit()}>
+              Guardar
+            </button>
+          </div>
+        </div>
+      )}
       <div className={s.goalName}>
         <strong>{goal.name}</strong>
         <span>{due ? `${MONTH_FULL[Number(due.slice(5)) - 1]} ${due.slice(0, 4)} · faltan ${ml} ${ml === 1 ? "mes" : "meses"}` : "Sin fecha"}</span>
@@ -138,6 +194,24 @@ function GoalCard({ goal, hue, monthsLeft: ml, need, left }: { goal: GoalDto; hu
           Aportar
         </button>
       </div>
+      <button className={s.histToggle} aria-expanded={histOpen} onClick={toggleHist}>
+        {Number(goal.saved) > 0 ? "Aportes registrados" : "Todavía no registraste aportes"}
+        {Number(goal.saved) > 0 && <span className="material-symbols-rounded">{histOpen ? "expand_less" : "expand_more"}</span>}
+      </button>
+      {histOpen && Number(goal.saved) > 0 && (
+        <div className={s.hist}>
+          {!hist && <span className={s.histEmpty}>Cargando…</span>}
+          {hist?.slice(0, 6).map((h) => (
+            <div key={h.id} className={s.histRow}>
+              <span>
+                {Number(h.date.slice(8))} {MONTH_SHORT[Number(h.date.slice(5, 7)) - 1]} {h.date.slice(0, 4)}
+              </span>
+              <strong>+{formatMoney(Number(h.amount), goal.currency)}</strong>
+            </div>
+          ))}
+          {hist && !hist.length && <span className={s.histEmpty}>Los aportes que hagas desde acá van a aparecer en esta lista.</span>}
+        </div>
+      )}
     </section>
   );
 }
