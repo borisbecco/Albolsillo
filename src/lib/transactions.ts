@@ -1,7 +1,7 @@
+import { categoriesOf, looksLikeCategory } from "./user-categories";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { ApiError } from "@/lib/http";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 
 type Tx = Prisma.TransactionClient | PrismaClient;
 
@@ -14,7 +14,7 @@ const TxFields = z.object({
   type: z.enum(["in", "out"]),
   date: z.iso.date("Revisá la fecha"),
   description: z.string().trim().max(120),
-  category_id: z.string().refine((id) => id in CATEGORY_BY_ID, "Elegí una categoría"),
+  category_id: z.string().refine(looksLikeCategory, "Elegí una categoría"),
   amount: decimal,
   currency: z.enum(["ARS", "USD"]),
   account_id: z.uuid().nullable(),
@@ -40,7 +40,8 @@ export type TxInputT = z.infer<typeof TxInput>;
 
 /** Valida reglas que dependen de la base: dueño de la cuenta o tarjeta, moneda y tipo de categoría. */
 export async function checkTxRefs(db: Tx, userId: string, t: Omit<TxInputT, "installments" | "id">) {
-  const cat = CATEGORY_BY_ID[t.category_id];
+  const cat = (await categoriesOf(userId, db))[t.category_id];
+  if (!cat) throw new ApiError(400, "validation", "Elegí una categoría.");
   if (cat.type !== t.type) throw new ApiError(400, "validation", "Esa categoría no corresponde a este tipo de movimiento.");
   if (t.account_id && t.card_id) throw new ApiError(400, "validation", "Elegí una cuenta o una tarjeta, no las dos.");
 

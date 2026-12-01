@@ -1,3 +1,4 @@
+import type { Category } from "@/lib/categories";
 // Tipos de los datos de la app (bootstrap, borradores y la API de useData).
 
 import type { UserDto } from "@/lib/auth/session";
@@ -25,6 +26,8 @@ export type Bootstrap = {
   loans: LoanDto[];
   detected: DetectedDto[];
   merchant_rules?: { key: string; category_id: string }[];
+  /** Categorías propias (id "c_xxxxxxxx"). */
+  categories?: Category[];
 };
 
 export type LoanDraft = { lender: string | null; name: string; installment: string; due_day: number; n: number; of: number; tna: string; balance: string; paid_this_month?: boolean };
@@ -199,6 +202,10 @@ export type Data = {
   demo: boolean;
   /** Categoría sugerida para un comercio: la que elegiste antes o, si no, la de la lista. */
   suggestCategory: (description: string) => string | null;
+  /** Categorías propias. */
+  customCategories: Category[];
+  createCategory: (c: { name: string; kind: "var" | "fix"; budget: string | null }) => Promise<Category | null>;
+  deleteCategory: (id: string) => Promise<boolean>;
   /** Posibles duplicados: id del movimiento repetido → id del original (src/lib/duplicates.ts). */
   duplicates: Map<string, string>;
   failed: Tx | null;

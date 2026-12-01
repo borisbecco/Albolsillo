@@ -1,10 +1,10 @@
+import { categoriesOf, looksLikeCategory, requireCategory } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId, toUserDto } from "@/lib/auth/session";
 import { accountDto, billDto, cardDto } from "@/lib/dto";
 import { findEntity } from "@/lib/entities";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { detectBank, detectNetwork, estimateCloseDay } from "@/lib/banks";
 
 const money = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/, "Revisá los montos");
@@ -27,7 +27,7 @@ const BillIn = z.object({
   amount: money,
   currency: z.enum(["ARS", "USD"]).default("ARS"),
   due_day: day,
-  category_id: z.string().refine((id) => CATEGORY_BY_ID[id]?.type === "out", "Revisá la categoría"),
+  category_id: z.string().refine(looksLikeCategory, "Revisá la categoría"),
 });
 
 const Body = z.union([
@@ -57,6 +57,10 @@ const Body = z.union([
 export const POST = handle(async (req: Request) => {
   const userId = await requireUserId(req);
   const b = await readBody(req, Body);
+  if ("bills" in b && b.bills?.length) {
+    const cats = await categoriesOf(userId);
+    for (const x of b.bills) requireCategory(cats, x.category_id, "out");
+  }
 
   if ("skipped" in b) {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });

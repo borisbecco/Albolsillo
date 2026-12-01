@@ -47,4 +47,4 @@ export const ddmmyyyy = (d: Date) => {
   return `${s.slice(8)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 };
 
-export const categoryName = (id: string) => CATEGORY_BY_ID[id]?.name ?? id;
+export const categoryName = (id: string, cats: Record<string, { name: string }> = CATEGORY_BY_ID) => cats[id]?.name ?? id;

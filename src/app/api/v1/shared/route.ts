@@ -1,9 +1,9 @@
+import { categoriesOf, looksLikeCategory, requireCategory } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
 import { accountDto, txDto } from "@/lib/dto";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { merchantDomain } from "@/lib/merchants";
 import { sharedDto } from "@/lib/shared";
 import { applyToBalance, checkTxRefs, toDate } from "@/lib/transactions";
@@ -16,7 +16,7 @@ const positive = z
 const Create = z.object({
   description: z.string().trim().min(1, "Completá qué fue, el total y al menos dos personas").max(80),
   date: z.iso.date(),
-  category_id: z.string().refine((id) => CATEGORY_BY_ID[id]?.type === "out", "Revisá la categoría"),
+  category_id: z.string().refine(looksLikeCategory, "Revisá la categoría"),
   total: positive.refine(() => true, "Completá qué fue, el total y al menos dos personas"),
   currency: z.enum(["ARS", "USD"]).default("ARS"),
   /** "me" o un person_id */
@@ -38,6 +38,7 @@ export const GET = handle(async (req: Request) => {
 export const POST = handle(async (req: Request) => {
   const userId = await requireUserId(req);
   const b = await readBody(req, Create);
+  requireCategory(await categoriesOf(userId), b.category_id, "out");
   const participants = [...new Set(b.participants)];
   if (participants.length < 2) throw new ApiError(400, "validation", "Completá qué fue, el total y al menos dos personas");
 

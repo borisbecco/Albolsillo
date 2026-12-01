@@ -1,3 +1,4 @@
+import { categoriesOf, requireCategory } from "@/lib/user-categories";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
@@ -18,6 +19,7 @@ export const PATCH = handle(async (req: Request, { params }: Ctx) => {
   const { id } = await params;
   const prev = await findOwn(userId, id);
   const b = await readBody(req, BillFields.partial());
+  if (b.category_id) requireCategory(await categoriesOf(userId), b.category_id, "out");
   await checkBillRefs(userId, {
     account_id: b.account_id !== undefined ? b.account_id : prev.accountId,
     card_id: b.card_id !== undefined ? b.card_id : prev.cardId,

@@ -1,8 +1,8 @@
+import { categoriesOf, looksLikeCategory, requireCategory } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { money, month as Month } from "@/lib/debts";
 
 const budgetDto = (b: { month: string; categoryId: string; amount: { toFixed: (n: number) => string } }) => ({
@@ -22,7 +22,7 @@ export const GET = handle(async (req: Request) => {
 
 const Put = z.object({
   month: Month,
-  category_id: z.string().refine((id) => CATEGORY_BY_ID[id]?.type === "out", "Revisá la categoría"),
+  category_id: z.string().refine(looksLikeCategory, "Revisá la categoría"),
   /** null vuelve al presupuesto predeterminado de la categoría. */
   amount: money.nullable(),
 });
@@ -31,6 +31,7 @@ const Put = z.object({
 export const PUT = handle(async (req: Request) => {
   const userId = await requireUserId(req);
   const b = await readBody(req, Put);
+  requireCategory(await categoriesOf(userId), b.category_id, "out");
   const where = { userId_month_categoryId: { userId, month: b.month, categoryId: b.category_id } };
   if (b.amount === null) {
     await prisma.budget.deleteMany({ where: { userId, month: b.month, categoryId: b.category_id } });

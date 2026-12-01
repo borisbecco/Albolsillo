@@ -1,8 +1,8 @@
+import { categoriesOf } from "@/lib/user-categories";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
 import { txDto } from "@/lib/dto";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { merchantDomain } from "@/lib/merchants";
 import { TxPatch, applyToBalance, checkTxRefs, toDate } from "@/lib/transactions";
 import { deleteTransactions, undoToken } from "@/lib/tx-delete";
@@ -37,8 +37,9 @@ export const PATCH = handle(async (req: Request, { params }: Ctx) => {
     recurring: p.recurring ?? prev.recurring,
   };
   // Si cambia de tipo y la categoría quedó del tipo anterior, va a la predeterminada.
-  if (CATEGORY_BY_ID[next.category_id].type !== next.type) next.category_id = next.type === "in" ? "sueldo" : "otros";
-  const description = next.description.trim() || CATEGORY_BY_ID[next.category_id].name;
+  const cats = await categoriesOf(userId);
+  if (cats[next.category_id]?.type !== next.type) next.category_id = next.type === "in" ? "sueldo" : "otros";
+  const description = next.description.trim() || cats[next.category_id].name;
 
   const updated = await prisma.$transaction(async (db) => {
     await checkTxRefs(db, userId, next);

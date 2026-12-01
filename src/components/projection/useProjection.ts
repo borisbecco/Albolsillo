@@ -36,7 +36,7 @@ const monthsLeft = (due: string | null) => {
  * Lo usan Proyección (con supuestos), el Plan de pagos y Metas (con los de la app).
  */
 export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
-  const { transactions, bills, loans, installments, budgetFor, goals } = useData();
+  const { transactions, bills, loans, installments, budgetFor, goals, customCategories } = useData();
   const { C, pendingFixed, reserve, income, toArs } = useSummary();
   const month = currentMonth();
   return useMemo(() => {
@@ -81,5 +81,6 @@ export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
       goalsMonthly,
       activeGoals: active.length,
     };
-  }, [transactions, bills, loans, installments, budgetFor, goals, month, income, C.out, pendingFixed, reserve, toArs, a.scenario, a.income, a.variable, a.goals]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customCategories, transactions, bills, loans, installments, budgetFor, goals, month, income, C.out, pendingFixed, reserve, toArs, a.scenario, a.income, a.variable, a.goals]);
 }

@@ -1,7 +1,7 @@
+import { looksLikeCategory } from "@/lib/user-categories";
 // Categorías aprendidas (merchant_rules): se aprenden al elegir una categoría a mano y se usan para sugerir.
 
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { learnableKey, merchantKey } from "@/lib/merchant-key";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -9,7 +9,7 @@ type Db = PrismaClient | Prisma.TransactionClient;
 /** Guarda (o actualiza) la regla "este comercio → esta categoría". No aprende "Otros" ni nombres genéricos. */
 export async function learnRule(db: Db, userId: string, description: string, categoryId: string) {
   const key = merchantKey(description);
-  if (!learnableKey(key) || categoryId === "otros" || categoryId === "otros_in" || !CATEGORY_BY_ID[categoryId]) return false;
+  if (!learnableKey(key) || categoryId === "otros" || categoryId === "otros_in" || !looksLikeCategory(categoryId)) return false;
   await db.merchantRule.upsert({
     where: { userId_merchantKey: { userId, merchantKey: key } },
     update: { categoryId, merchantLabel: description.trim().slice(0, 60) },

@@ -1,6 +1,6 @@
+import { categoriesOf } from "./user-categories";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, CATEGORY_BY_ID } from "@/lib/categories";
 import { computePlan } from "@/lib/plan";
 import { monthRange } from "@/lib/transactions";
 import { todayAR } from "@/lib/month";
@@ -35,7 +35,7 @@ export async function buildNotice(userId: string, today = todayAR()): Promise<No
   const yesterday = todayAR(new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000));
   const live = { userId, deletedAt: null };
 
-  const [user, cards, bills, payments, txs, budgets, fx, loans] = await Promise.all([
+  const [user, cards, bills, payments, txs, budgets, fx, loans, cats] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId } }),
     prisma.card.findMany({ where: live }),
     prisma.bill.findMany({ where: live }),
@@ -44,6 +44,7 @@ export async function buildNotice(userId: string, today = todayAR()): Promise<No
     prisma.budget.findMany({ where: { ...live, month } }),
     prisma.fxRate.findMany(),
     prisma.loan.findMany({ where: live }),
+    categoriesOf(userId),
   ]);
   const rate = user.rateType === "manual" ? Number(user.manualRate ?? 0) : Number(fx.find((f) => f.type === user.rateType)?.sell ?? 0);
   const toArs = (n: number, c: string) => (c === "USD" ? n * rate : n);
@@ -57,8 +58,8 @@ export async function buildNotice(userId: string, today = todayAR()): Promise<No
   const pendingLoans = loans.filter((l) => l.n < l.of && l.lastPaidMonth !== month);
   const pendingFixed =
     pending.reduce((s, b) => s + toArs(Number(b.amount), b.currency), 0) + pendingLoans.reduce((s, l) => s + Number(l.installment), 0);
-  const limitOf = (id: string) => Number(budgets.find((b) => b.categoryId === id)?.amount ?? CATEGORY_BY_ID[id]?.budget ?? 0);
-  const outCats = CATEGORIES.filter((c) => c.type === "out" && c.id !== "prestamo");
+  const limitOf = (id: string) => Number(budgets.find((b) => b.categoryId === id)?.amount ?? cats[id]?.budget ?? 0);
+  const outCats = Object.values(cats).filter((c) => c.type === "out" && c.id !== "prestamo");
   const reserve = outCats.filter((c) => c.kind === "var").reduce((s, c) => s + Math.max(0, limitOf(c.id) - (byCat[c.id] ?? 0)), 0);
   const income = Math.max(inc, toArs(Number(user.salary ?? 0), user.salaryCurrency) + toArs(Number(user.usdIncome ?? 0), user.otherIncomeCurrency));
 

@@ -1,8 +1,8 @@
+import { categoriesOf } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { accountDto, txDto } from "@/lib/dto";
 import { detectedDto, merchantKey } from "@/lib/auto/detected";
 import { applyToBalance } from "@/lib/transactions";
@@ -24,10 +24,11 @@ export const POST = handle(async (req: Request) => {
     async (db) => {
       const rows = await db.detectedExpense.findMany({ where: { id: { in: b.ids }, userId, status: "pending" } });
       const accounts = await db.account.findMany({ where: { userId, deletedAt: null } });
+      const cats = await categoriesOf(userId, db);
       const created = [];
       for (const d of rows) {
         const e = b.edits[d.id] ?? {};
-        const cat = e.category_id && CATEGORY_BY_ID[e.category_id]?.type === "out" ? e.category_id : (d.suggestedCategoryId ?? "otros");
+        const cat = e.category_id && cats[e.category_id]?.type === "out" ? e.category_id : (d.suggestedCategoryId ?? "otros");
         const accId = e.account_id !== undefined ? e.account_id : d.suggestedAccountId;
         const acc = accId ? accounts.find((a) => a.id === accId && a.currency === d.currency) : null;
         const tx = await db.transaction.create({
@@ -54,7 +55,7 @@ export const POST = handle(async (req: Request) => {
       // Reglas aprendidas: por comercio; se aplican a lo que sigue pendiente del mismo comercio.
       let learned = 0;
       for (const l of b.learn) {
-        if (CATEGORY_BY_ID[l.category_id]?.type !== "out") continue;
+        if (cats[l.category_id]?.type !== "out") continue;
         const d = await db.detectedExpense.findFirst({ where: { id: l.id, userId } });
         if (!d) continue;
         const key = merchantKey(d.merchant);

@@ -1,5 +1,7 @@
-// Categorías fijas de v1 (valores del prototipo). Es la fuente de verdad: el seed las carga en la base
+// Categorías de la app (valores del prototipo). Es la fuente de verdad: el seed las carga en la base
 // y el cliente las usa directamente, sin pedirlas a la API.
+// Las categorías propias de cada persona (id "c_xxxxxxxx") llegan en el bootstrap y se suman a esta
+// lista solo en el navegador (registerUserCategories). En el servidor se validan con user-categories.ts.
 
 export type CategoryType = "in" | "out";
 export type CategoryKind = "fix" | "var";
@@ -12,6 +14,8 @@ export type Category = {
   icon: string;
   hue: number;
   budget: number | null;
+  /** Categoría propia (creada por la persona). */
+  custom?: boolean;
 };
 
 export const CATEGORIES: Category[] = [
@@ -36,6 +40,29 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<string, Category>;
+
+/** Ids de categorías propias. */
+export const CUSTOM_CATEGORY_ID = /^c_[a-z0-9]{8}$/;
+
+/** Tono estable para una categoría propia (sale del id). */
+export const customHue = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
+
+/**
+ * Suma las categorías propias a la lista (solo en el navegador: en el servidor la lista es compartida
+ * entre usuarios y nunca se modifica). Van antes de "Otros" para que aparezcan al cargar gastos.
+ */
+export function registerUserCategories(list: Category[]) {
+  if (typeof window === "undefined") return;
+  for (let i = CATEGORIES.length - 1; i >= 0; i--) {
+    if (CATEGORIES[i].custom) {
+      delete CATEGORY_BY_ID[CATEGORIES[i].id];
+      CATEGORIES.splice(i, 1);
+    }
+  }
+  const at = CATEGORIES.findIndex((c) => c.id === "otros");
+  CATEGORIES.splice(at < 0 ? CATEGORIES.length : at, 0, ...list.map((c) => ({ ...c, custom: true })));
+  for (const c of list) CATEGORY_BY_ID[c.id] = { ...c, custom: true };
+}
 
 /** Las que se ofrecen al cargar un movimiento ("prestamo" queda para los pagos de préstamos). */
 export const pickableCategories = (type: CategoryType) => CATEGORIES.filter((c) => c.type === type && c.id !== "prestamo");

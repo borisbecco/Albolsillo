@@ -14,7 +14,7 @@ import { useShell } from "@/components/shell/ShellContext";
 /** Resumen del mes elegido (S), el anterior (P) y el plan del mes actual. Todo en pesos. */
 export function useSummary() {
   const { month, user, months } = useShell();
-  const { transactions, bills, cards, loans, isBillPaid, rate, budgetFor } = useData();
+  const { transactions, bills, cards, loans, isBillPaid, rate, budgetFor, customCategories } = useData();
 
   return useMemo(() => {
     const toArs = (n: number, c: Currency) => (c === "USD" ? (rate ? n * rate : 0) : n);
@@ -87,5 +87,7 @@ export function useSummary() {
     const endOfMonth = income - C.out - pendingFixed - reserve;
 
     return { toArs, isCurrent, budgets, tightInput, tight, endOfMonth, availNet, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
-  }, [month, months, user, transactions, bills, cards, loans, isBillPaid, rate, budgetFor]);
+    // customCategories: la lista de categorías cambia al crear una propia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [month, months, user, transactions, bills, cards, loans, isBillPaid, rate, budgetFor, customCategories]);
 }

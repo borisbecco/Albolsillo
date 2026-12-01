@@ -1,10 +1,10 @@
+import { categoriesOf } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
 import { cardDto, installmentDto, txDto } from "@/lib/dto";
 import { closeCycle } from "@/lib/cards";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import type { ParsedRow } from "@/lib/import/statement";
 import { merchantDomain } from "@/lib/merchants";
 import { toDate } from "@/lib/transactions";
@@ -37,9 +37,10 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
   const result = await prisma.$transaction(
     async (db) => {
       const created = [];
+      const cats = await categoriesOf(userId, db);
       for (const r of chosen) {
         const cat = b.categories[r.row_id];
-        const categoryId = cat && CATEGORY_BY_ID[cat]?.type === "out" ? cat : r.suggested_category;
+        const categoryId = cat && cats[cat]?.type === "out" ? cat : r.suggested_category;
         // Si corregiste la categoría en la revisión, se aprende para ese comercio.
         if (cat && cat !== r.suggested_category && (r.kind === "purchase" || r.kind === "installment")) await learnRule(db, userId, r.description, categoryId);
         const tx = await db.transaction.create({

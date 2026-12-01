@@ -1,3 +1,4 @@
+import { userCategories } from "@/lib/user-categories";
 import { prisma } from "@/lib/db";
 import { detectedDto } from "@/lib/auto/detected";
 import { ApiError, handle } from "@/lib/http";
@@ -18,7 +19,7 @@ export const GET = handle(async (req: Request) => {
 
   const live = { userId, deletedAt: null };
   const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
-  const [user, accounts, cards, people, transactions, bills, billPayments, budgets, goals, investments, shared, installments, loans, detected, rules] = await Promise.all([
+  const [user, accounts, cards, people, transactions, bills, billPayments, budgets, goals, investments, shared, installments, loans, detected, rules, categories] = await Promise.all([
     prisma.user.findFirst({ where: { id: userId, deletedAt: null } }),
     prisma.account.findMany({ where: live, orderBy: { createdAt: "asc" } }),
     prisma.card.findMany({ where: live, orderBy: { createdAt: "asc" } }),
@@ -37,6 +38,7 @@ export const GET = handle(async (req: Request) => {
     prisma.loan.findMany({ where: live, orderBy: { createdAt: "asc" } }),
     prisma.detectedExpense.findMany({ where: { userId, status: "pending" }, orderBy: [{ date: "desc" }, { createdAt: "desc" }], take: 200 }),
     prisma.merchantRule.findMany({ where: { userId }, select: { merchantKey: true, categoryId: true } }),
+    userCategories(userId),
   ]);
   if (!user) throw new ApiError(401, "session_expired", "Tu sesión venció.");
 
@@ -58,5 +60,6 @@ export const GET = handle(async (req: Request) => {
     detected: detected.map(detectedDto),
     // Categorías aprendidas por comercio (para sugerir al cargar a mano)
     merchant_rules: rules.map((r) => ({ key: r.merchantKey, category_id: r.categoryId })),
+    categories,
   });
 });

@@ -1,3 +1,4 @@
+import { categoriesOf, requireCategory } from "@/lib/user-categories";
 import { prisma } from "@/lib/db";
 import { handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
@@ -21,6 +22,7 @@ export const GET = handle(async (req: Request) => {
 export const POST = handle(async (req: Request) => {
   const userId = await requireUserId(req);
   const b = await readBody(req, Create);
+  requireCategory(await categoriesOf(userId), b.category_id, "out");
   await checkBillRefs(userId, b);
   const row = await prisma.bill.create({
     data: {

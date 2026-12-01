@@ -202,6 +202,7 @@ model User {
   expenseSources    ExpenseSource[]
   detectedExpenses  DetectedExpense[]
   merchantRules     MerchantRule[]
+  categories        Category[]
   cardStatements    CardStatement[]
 
   @@map("users")
@@ -391,7 +392,7 @@ model Loan {
 // ─── Categorías (fijas en v1) ────────────────────────────
 
 model Category {
-  id            String       @id // super, resto, transp, …
+  id            String       @id // super, resto, transp, … · propias: c_xxxxxxxx
   name          String
   type          TxType
   kind          CategoryKind
@@ -399,12 +400,19 @@ model Category {
   hue           Int
   /// Presupuesto predeterminado si no hay fila en budgets
   defaultBudget Decimal?     @map("default_budget") @db.Decimal(14, 2)
+  /// Vacío = categoría de la app; con usuario = categoría propia de esa persona
+  userId        String?      @map("user_id") @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz
+
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   bills          Bill[]
   transactions   Transaction[]
   budgets        Budget[]
   sharedExpenses SharedExpense[]
 
+  @@index([userId])
   @@map("categories")
 }
 

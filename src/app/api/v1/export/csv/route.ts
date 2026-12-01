@@ -1,3 +1,4 @@
+import { categoriesOf } from "@/lib/user-categories";
 import { handle } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
 import { categoryName, ddmmyyyy, exportRows, parseExportQuery } from "@/lib/export";
@@ -9,6 +10,7 @@ const cell = (v: string) => (/[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` :
 
 export const GET = handle(async (req: Request) => {
   const userId = await requireUserId(req);
+  const cats = await categoriesOf(userId);
   const f = parseExportQuery(req);
   const rows = await exportRows(userId, f);
 
@@ -18,7 +20,7 @@ export const GET = handle(async (req: Request) => {
       [
         ddmmyyyy(t.date),
         t.description,
-        categoryName(t.categoryId),
+        categoryName(t.categoryId, cats),
         t.card?.name ?? t.account?.name ?? "",
         t.type === "in" ? "Ingreso" : "Gasto",
         t.currency,

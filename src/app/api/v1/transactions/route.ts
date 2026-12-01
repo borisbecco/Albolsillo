@@ -1,3 +1,4 @@
+import { categoriesOf } from "@/lib/user-categories";
 import { installmentAmount } from "@/lib/cards";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
@@ -5,7 +6,6 @@ import { prisma } from "@/lib/db";
 import { ApiError, handle, readBody } from "@/lib/http";
 import { requireUserId } from "@/lib/auth/session";
 import { txDto } from "@/lib/dto";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { merchantDomain } from "@/lib/merchants";
 import { TxInput, applyToBalance, checkTxRefs, monthRange, toDate } from "@/lib/transactions";
 import { learnRule } from "@/lib/rules";
@@ -66,7 +66,8 @@ export const POST = handle(async (req: Request) => {
     }
   }
 
-  const description = t.description || CATEGORY_BY_ID[t.category_id].name;
+  const cats = await categoriesOf(userId);
+  const description = t.description || (cats[t.category_id]?.name ?? "Movimiento");
   const cuotas = t.installments;
   if (cuotas > 1) {
     if (!t.card_id || t.type !== "out") throw new ApiError(400, "validation", "Las cuotas son solo para compras con tarjeta.");

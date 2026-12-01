@@ -1,8 +1,8 @@
+import { categoriesOf, looksLikeCategory, requireCategory } from "@/lib/user-categories";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { handle, readBody } from "@/lib/http";
 import { requireUserId, toUserDto } from "@/lib/auth/session";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { billDto } from "@/lib/dto";
 
 const Body = z.object({
@@ -12,7 +12,7 @@ const Body = z.object({
   budgets: z
     .array(
       z.object({
-        category_id: z.string().refine((id) => CATEGORY_BY_ID[id]?.type === "out"),
+        category_id: z.string().refine(looksLikeCategory),
         amount: z.number().min(0).max(1e12),
       }),
     )
@@ -26,6 +26,8 @@ const Body = z.object({
 export const POST = handle(async (req: Request) => {
   const userId = await requireUserId(req);
   const b = await readBody(req, Body);
+  const cats = await categoriesOf(userId);
+  for (const x of b.budgets) requireCategory(cats, x.category_id, "out");
   const now = new Date();
 
   const user = await prisma.$transaction(async (db) => {

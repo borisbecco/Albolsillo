@@ -1,3 +1,4 @@
+import { categoriesOf } from "@/lib/user-categories";
 import PDFDocument from "pdfkit";
 import { prisma } from "@/lib/db";
 import { handle } from "@/lib/http";
@@ -21,6 +22,7 @@ const money = (n: number, cur: "ARS" | "USD" = "ARS") =>
 
 export const GET = handle(async (req: Request) => {
   const userId = await requireUserId(req);
+  const catMap = await categoriesOf(userId);
   const f = parseExportQuery(req);
   const [user, rows] = await Promise.all([prisma.user.findUniqueOrThrow({ where: { id: userId } }), exportRows(userId, f)]);
 
@@ -85,7 +87,7 @@ export const GET = handle(async (req: Request) => {
     for (const [id, v] of cats) {
       const yy = doc.y;
       const pct = out ? v / out : 0;
-      doc.fillColor(INK).font("Helvetica").fontSize(10).text(categoryName(id), 48, yy, { width: 150 });
+      doc.fillColor(INK).font("Helvetica").fontSize(10).text(categoryName(id, catMap), 48, yy, { width: 150 });
       doc.roundedRect(200, yy + 2, (W - 260) * pct + 2, 8, 4).fill(ACC);
       doc.fillColor(MUT).text(`${Math.round(pct * 100)}%`, W - 50, yy, { width: 30, align: "right" });
       doc.fillColor(INK).text(money(v), W - 10, yy, { width: 58, align: "right" });
@@ -120,7 +122,7 @@ export const GET = handle(async (req: Request) => {
     doc.fillColor(INK).font("Helvetica").fontSize(9);
     doc.text(ddmmyyyy(t.date), cols[0], yy, { width: 58 });
     doc.text(t.description, cols[1], yy, { width: cols[2] - cols[1] - 8, height: 11, lineBreak: false, ellipsis: true });
-    doc.fillColor(MUT).text(categoryName(t.categoryId), cols[2], yy, { width: cols[3] - cols[2] - 8, height: 11, lineBreak: false, ellipsis: true });
+    doc.fillColor(MUT).text(categoryName(t.categoryId, catMap), cols[2], yy, { width: cols[3] - cols[2] - 8, height: 11, lineBreak: false, ellipsis: true });
     doc.text(t.card?.name ?? t.account?.name ?? "—", cols[3], yy, { width: cols[4] - cols[3] - 8, height: 11, lineBreak: false, ellipsis: true });
     doc.fillColor(amount > 0 ? POS : INK).text(money(amount, t.currency), cols[4], yy, { width: 90, align: "right" });
     doc.y = yy + 15;

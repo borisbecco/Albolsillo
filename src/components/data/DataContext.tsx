@@ -8,7 +8,7 @@ import type { LoanDto } from "@/lib/loans";
 import type { Currency } from "@/lib/money";
 import { useShell } from "@/components/shell/ShellContext";
 import { currentMonth, todayAR } from "@/lib/month";
-import { CATEGORY_BY_ID } from "@/lib/categories";
+import { CATEGORY_BY_ID, registerUserCategories, type Category } from "@/lib/categories";
 import { demoData } from "@/lib/demo";
 import { learnableKey, merchantKey } from "@/lib/merchant-key";
 import { guessCategory } from "@/lib/merchants";
@@ -39,6 +39,15 @@ const Ctx = createContext<Data | null>(null);
 export function DataProvider({ initial, children }: { initial: Bootstrap; children: ReactNode }) {
   const { user, flash, setUser, tourStep } = useShell();
   // Categorías aprendidas (comercio normalizado → categoría). Se actualizan al elegir una a mano.
+  // Categorías propias: se suman a la lista de la app antes del primer render.
+  const [customCategories, setCustomCategories] = useState<Category[]>(() => {
+    registerUserCategories(initial.categories ?? []);
+    return initial.categories ?? [];
+  });
+  const applyCategories = useCallback((list: Category[]) => {
+    registerUserCategories(list);
+    setCustomCategories(list);
+  }, []);
   const [rules, setRules] = useState<Record<string, string>>(() => Object.fromEntries((initial.merchant_rules ?? []).map((r) => [r.key, r.category_id])));
   const learn = useCallback((description: string, categoryId: string) => {
     const k = merchantKey(description);
@@ -331,13 +340,14 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
       setLoans(b.loans);
       setDetected(b.detected ?? []);
       if (b.merchant_rules) setRules(Object.fromEntries(b.merchant_rules.map((r) => [r.key, r.category_id])));
+      if (b.categories) applyCategories(b.categories);
       setAccounts(b.accounts);
       // Lo que todavía no llegó al servidor se conserva.
       setTransactions((list) =>
         sortTx([...b.transactions.map((t) => ({ ...t, status: "synced" as const })), ...list.filter((t) => t.status !== "synced")]),
       );
     } catch {}
-  }, [setCards, setBills, setBillPayments, setBudgets, setGoals, setInvestments, setPeople, setShared, setInstallments, setLoans, setDetected]);
+  }, [setCards, setBills, setBillPayments, setBudgets, setGoals, setInvestments, setPeople, setShared, setInstallments, setLoans, setDetected, applyCategories]);
 
   useEffect(() => {
     reloadRef.current = reload;
@@ -455,7 +465,37 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
 
   const failed = transactions.find((t) => t.id === failedId && t.status === "failed") ?? null;
 
+  const createCategory = useCallback(
+    async (c: { name: string; kind: "var" | "fix"; budget: string | null }) => {
+      try {
+        const res = await api<{ category: Category }>("/categories", { method: "POST", body: JSON.stringify(c) });
+        applyCategories([...customCategories, res.category]);
+        return res.category;
+      } catch (e) {
+        fail(e, "No pudimos crear la categoría. Probá de nuevo.");
+        return null;
+      }
+    },
+    [customCategories, applyCategories, fail],
+  );
+  const deleteCategory = useCallback(
+    async (id: string) => {
+      try {
+        await api(`/categories/${id}`, { method: "DELETE" });
+        applyCategories(customCategories.filter((c) => c.id !== id));
+        return true;
+      } catch (e) {
+        fail(e, "No pudimos borrar la categoría. Probá de nuevo.");
+        return false;
+      }
+    },
+    [customCategories, applyCategories, fail],
+  );
+
   const value: Omit<Data, "demo" | "duplicates"> = {
+    customCategories,
+    createCategory,
+    deleteCategory,
     transactions,
     accounts,
     cards,

@@ -1,5 +1,5 @@
+import { looksLikeCategory } from "./user-categories";
 import { z } from "zod";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 
 // Esquemas compartidos por las rutas de tarjetas y gastos fijos.
 
@@ -26,7 +26,7 @@ export const BillFields = z.object({
   amount: positive,
   currency: z.enum(["ARS", "USD"]),
   due_day: day,
-  category_id: z.string().refine((id) => CATEGORY_BY_ID[id]?.type === "out", "Revisá la categoría"),
+  category_id: z.string().refine(looksLikeCategory, "Revisá la categoría"),
   auto_debit: z.boolean(),
   account_id: z.uuid().nullable(),
   card_id: z.uuid().nullable(),
