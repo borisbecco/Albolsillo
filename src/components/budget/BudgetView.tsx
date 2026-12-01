@@ -10,6 +10,10 @@ import { useShell } from "@/components/shell/ShellContext";
 import b from "./budget.module.css";
 
 const RING = 326.7; // 2πr con r = 52
+const VIEW_KEY = "ab-budget-view";
+
+/** "A, B y C" */
+const joinNames = (l: string[]) => (l.length < 2 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} y ${l[l.length - 1]}`);
 
 /** Presupuesto del mes: límite por categoría (editable), gastado y restante. */
 export function BudgetView() {
@@ -18,10 +22,37 @@ export function BudgetView() {
   const totals = monthTotals(transactions, month, (n, c) => (c === "USD" ? (rate ? n * rate : 0) : n));
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
 
-  const rows = CATEGORIES.filter((c) => c.type === "out" && c.id !== "prestamo").map((c) => {
-    const { amount, custom } = budgetFor(month, c.id);
-    return { ...c, limit: amount, custom, spent: totals.byCat[c.id] ?? 0 };
+  // Primero las que están más cerca del límite; las que no tienen límite, al final.
+  const rows = CATEGORIES.filter((c) => c.type === "out" && c.id !== "prestamo")
+    .map((c) => {
+      const { amount, custom } = budgetFor(month, c.id);
+      return { ...c, limit: amount, custom, spent: totals.byCat[c.id] ?? 0 };
+    })
+    .sort((a, b) => (b.limit ? b.spent / b.limit : -1) - (a.limit ? a.spent / a.limit : -1));
+  // Alertas: solo categorías variables (las fijas llegan al 100% siempre).
+  const alerts = rows.filter((r) => r.kind !== "fix" && r.limit > 0 && r.spent >= 0.8 * r.limit);
+  const over = alerts.filter((r) => r.spent > r.limit);
+  const near = alerts.filter((r) => r.spent <= r.limit);
+  const alertText = [
+    over.length === 1 ? `Te pasaste en ${over[0].name} (${formatMoney(over[0].spent - over[0].limit, "ARS")} de más).` : over.length ? `Te pasaste en ${joinNames(over.map((r) => r.name))}.` : "",
+    near.length ? `Cerca del límite: ${joinNames(near.map((r) => r.name))}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const [view, setView] = useState<"cards" | "compact">(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === "compact" ? "compact" : "cards";
+    } catch {
+      return "cards";
+    }
   });
+  const pickView = (v: "cards" | "compact") => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {}
+  };
   const budgeted = rows.reduce((s, r) => s + r.limit, 0);
   const spent = rows.reduce((s, r) => s + r.spent, 0);
   // Lo que queda solo cuenta las categorías con límite (las que no tienen no se pueden "pasar").
@@ -44,12 +75,67 @@ export function BudgetView() {
         </div>
       </div>
 
+      {alertText && (
+        <div className={b.alert} data-tone={over.length ? "red" : "amb"} role="status">
+          <span className="material-symbols-rounded">{over.length ? "error" : "warning"}</span>
+          {alertText}
+        </div>
+      )}
+
       <div className={b.head}>
-        <span>Categorías</span>
-        <span>{isPastMonth ? "En un mes pasado no se puede editar" : "Tocá el límite para editarlo"}</span>
+        <span className={b.headText}>
+          <strong>Categorías</strong>
+          <span>{isPastMonth ? "En un mes pasado no se puede editar" : "Primero las que están más cerca del límite. Tocá el límite para editarlo."}</span>
+        </span>
+        <div className={b.seg} role="group" aria-label="Vista">
+          <button aria-pressed={view === "cards"} onClick={() => pickView("cards")}>
+            Tarjetas
+          </button>
+          <button aria-pressed={view === "compact"} onClick={() => pickView("compact")}>
+            Compacta
+          </button>
+        </div>
       </div>
 
-      <div className={b.grid}>
+      {view === "compact" && (
+        <div className={b.compact}>
+          {rows.map((r) => {
+            const noLimit = !r.limit;
+            const p = noLimit ? 0 : r.spent / r.limit;
+            const color = noLimit ? "var(--mut)" : p >= 1 ? "var(--red)" : p >= 0.8 ? "var(--amb)" : "var(--acc)";
+            return (
+              <div key={r.id} className={b.crow}>
+                <span className={`${b.cicon} material-symbols-rounded`} style={{ color: catColor(r.id) }}>
+                  {r.icon}
+                </span>
+                <span className={b.cname}>
+                  <strong>{r.name}</strong>
+                  <span>{noLimit ? `${formatMoney(r.spent, "ARS")} · sin límite` : `${formatMoney(r.spent, "ARS")} de ${formatMoney(r.limit, "ARS")}`}</span>
+                </span>
+                <span className={b.cbar}>
+                  <span style={{ width: `${Math.min(100, p * 100)}%`, background: color }} />
+                </span>
+                <span className={b.cpct} style={{ color }}>
+                  {noLimit ? "—" : `${Math.round(p * 100)}%`}
+                </span>
+                <LimitInput
+                  key={`${month}-${r.limit}`}
+                  value={r.limit}
+                  custom={r.custom}
+                  disabled={isPastMonth}
+                  label={`Límite de ${r.name}`}
+                  onSave={async (v) => {
+                    if (v === r.limit) return;
+                    if (await saveBudget(month, r.id, toDecimal(v))) flash(`Límite de ${r.name}: ${formatMoney(v, "ARS")}`);
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={b.grid} hidden={view !== "cards"}>
         {rows.map((r) => {
           // Sin límite: se muestra lo gastado, sin porcentaje ni alarma.
           const noLimit = !r.limit;

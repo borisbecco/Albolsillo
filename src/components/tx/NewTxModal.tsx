@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { VIEWS } from "@/lib/nav";
-import { DEFAULT_CATEGORY, catColor, catTint, pickableCategories } from "@/lib/categories";
+import { CATEGORY_BY_ID, DEFAULT_CATEGORY, catColor, catTint, pickableCategories } from "@/lib/categories";
 import { guessCategory } from "@/lib/merchants";
 import { formatMoney, maskAmountEvent, maskAmountInput, parseAmount, toDecimal, type Currency } from "@/lib/money";
 import { useData } from "@/components/data/DataContext";
@@ -25,7 +25,7 @@ export function NewTxModal() {
 function Form() {
   const router = useRouter();
   const { closeNewTx, flash, setAccountFormOpen, user, newTxPrefill } = useShell();
-  const { accounts, cards, people, createTx, addShared, suggestCategory } = useData();
+  const { accounts, cards, people, createTx, addShared, suggestCategory, transactions, budgetFor, rate } = useData();
   const isMobile = useIsMobile();
   const amountRef = useRef<HTMLInputElement>(null);
 
@@ -86,6 +86,21 @@ function Form() {
     setAmount((a) => maskAmountInput(a + k));
   };
 
+  /** Aviso si este gasto hace cruzar el 80% o el 100% del límite de una categoría variable (v13). */
+  const budgetAlert = (amount: number) => {
+    const c = CATEGORY_BY_ID[cat];
+    const ym = date.slice(0, 7);
+    if (!c || c.kind === "fix") return null;
+    const lim = budgetFor(ym, cat).amount;
+    if (!lim) return null;
+    const toArs = (n: number, cu: Currency) => (cu === "USD" ? n * (rate ?? 0) : n);
+    const before = transactions.filter((t) => t.type === "out" && t.category_id === cat && t.date.startsWith(ym)).reduce((x, t) => x + toArs(Number(t.amount), t.currency), 0);
+    const now = before + toArs(amount, currency);
+    if (now > lim && before <= lim) return `Te pasaste del presupuesto de ${c.name}`;
+    if (now >= 0.8 * lim && before < 0.8 * lim && now <= lim) return `Llevás el ${Math.round((now / lim) * 100)}% del presupuesto de ${c.name}. Quedan ${formatMoney(lim - now, "ARS")}`;
+    return null;
+  };
+
   const save = async () => {
     if (!value) {
       setErr("Ingresá un monto");
@@ -110,10 +125,13 @@ function Form() {
     }
     closeNewTx();
     const inCuotas = source?.startsWith("card:") && currency === "ARS" && cuotas > 1;
-    flash(
-      type === "in" ? "Ingreso guardado" : inCuotas ? `Compra en ${cuotas} cuotas de ${formatMoney(value / cuotas, "ARS")}` : "Gasto guardado",
-      type === "in" ? "ingreso" : "gasto",
-    );
+    const alert = type === "out" ? budgetAlert(inCuotas ? value / cuotas : value) : null;
+    if (alert) flash(alert, "alerta");
+    else
+      flash(
+        type === "in" ? "Ingreso guardado" : inCuotas ? `Compra en ${cuotas} cuotas de ${formatMoney(value / cuotas, "ARS")}` : "Gasto guardado",
+        type === "in" ? "ingreso" : "gasto",
+      );
     await createTx({
       type,
       date,
