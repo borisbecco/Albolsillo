@@ -515,3 +515,58 @@
   color: var(--fg);
   text-decoration: underline;
 }
+
+/* Pestañas del perfil: en el celular se acomodan en dos filas */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+  background: color-mix(in oklch, var(--bg) 88%, var(--fg) 3%);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.tab[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--acc);
+  color: var(--onacc);
+}
+
+.invName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.invName > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invName .invStatus {
+  flex: none;
+}

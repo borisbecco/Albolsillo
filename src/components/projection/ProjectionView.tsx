@@ -142,6 +142,9 @@ export function ProjectionView() {
         </div>
 
         <div className={p.sep} />
+        {/* Sin importe: solo el formulario y el mensaje de Bolsi (v16). */}
+        {r.has && (
+        <>
         <div className={p.figures}>
           <div>
             <span>Cuota mensual</span>
@@ -165,6 +168,8 @@ export function ProjectionView() {
             <div style={{ width: `${r.has ? pct : 0}%`, background: r.has ? colOf(freeNow - r.cuota) : "var(--acc)" }} />
           </div>
         </div>
+        </>
+        )}
 
         <div className={p.verdict} style={{ background: `color-mix(in oklch, ${verdict[2]} 12%, var(--panel))`, borderColor: `color-mix(in oklch, ${verdict[2]} 35%, var(--line2))` }}>
           <Bolsi key={r.verdict} pose={r.verdict === "ok" ? "meta" : r.verdict === "none" ? "bienvenida" : "alerta"} width={56} height={62} />
@@ -174,9 +179,11 @@ export function ProjectionView() {
             {tip && <span className={p.tip}>{tip}</span>}
           </div>
         </div>
+        {r.has && (
         <span className={p.foot}>
           Total {fmt(r.total)}. {surcharge > 0 ? `Con el recargo pagás ${fmt(r.total - amount)} más que de contado.` : "Sin recargo."} La primera cuota cuenta en el mes de la compra.
         </span>
+        )}
         {r.has && cards.length > 0 && (
           <button className={p.load} onClick={load}>
             <span className="material-symbols-rounded">add_card</span>

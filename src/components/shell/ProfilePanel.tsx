@@ -26,11 +26,20 @@ const STRATS: [UserDto["pay_strategy"], string][] = [
 const LEVEL_COLORS = ["var(--line2)", "var(--red)", "var(--amb)", "var(--pos)", "var(--pos)"];
 
 /** Panel de Perfil y configuración. */
+type ProfileTab = "cuenta" | "prefs" | "inv" | "auto";
+const PROFILE_TABS: [ProfileTab, string, string][] = [
+  ["cuenta", "Cuenta", "person"],
+  ["prefs", "Preferencias", "tune"],
+  ["inv", "Invitaciones", "mail"],
+  ["auto", "Carga automática", "bolt"],
+];
+
 export function ProfilePanel() {
   const router = useRouter();
   const { user, profileOpen, setProfileOpen, updatePrefs, flash, setAutoSheet } = useShell();
   const [name, setName] = useState(user.name);
   const [legal, setLegal] = useState<LegalTab | null>(null);
+  const [tab, setTab] = useState<ProfileTab>("cuenta");
   const [manual, setManual] = useState(user.manual_rate ? toInput(user.manual_rate) : "");
   const [pwOpen, setPwOpen] = useState(false);
   const [pwCur, setPwCur] = useState("");
@@ -107,6 +116,17 @@ export function ProfilePanel() {
           </div>
         </div>
 
+        <div className={p.tabs} role="tablist" aria-label="Secciones del perfil">
+          {PROFILE_TABS.map(([id, label, icon]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={p.tab} onClick={() => setTab(id)}>
+              <span className="material-symbols-rounded">{icon}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "cuenta" && (
+          <>
         <section className={p.section}>
           <span className={p.sectionTitle}>Cuenta</span>
           <label className={p.field}>
@@ -150,38 +170,52 @@ export function ProfilePanel() {
           )}
         </section>
 
-        <InvitesSection />
+        <button
+          className={p.linkRow}
+          onClick={() => {
+            setProfileOpen(false);
+            router.push("/bienvenida");
+          }}
+        >
+          <span className="material-symbols-rounded">tune</span>
+          <span className={p.linkText}>
+            Ingresos, tarjetas y gastos fijos
+            <small>Rehacé el onboarding cuando quieras</small>
+          </span>
+          <span className="material-symbols-rounded">chevron_right</span>
+        </button>
 
-        <section className={p.section}>
-          <span className={p.sectionTitle}>Carga automática</span>
-          <button
-            className={p.rowBtn}
-            onClick={() => {
-              setProfileOpen(false);
-              setAutoSheet("sources");
-            }}
-          >
-            <span className="material-symbols-rounded">bolt</span>
-            Fuentes
-            <span className="material-symbols-rounded" style={{ marginLeft: "auto" }}>
-              chevron_right
-            </span>
-          </button>
-          <button
-            className={p.rowBtn}
-            onClick={() => {
-              setProfileOpen(false);
-              setAutoSheet("detected");
-            }}
-          >
-            <span className="material-symbols-rounded">inbox</span>
-            Gastos detectados
-            <span className="material-symbols-rounded" style={{ marginLeft: "auto" }}>
-              chevron_right
-            </span>
-          </button>
-        </section>
+        <div className={p.legalLinks}>
+          <button onClick={() => setLegal("terms")}>Términos</button>
+          <span>·</span>
+          <button onClick={() => setLegal("privacy")}>Privacidad</button>
+        </div>
+        {legal && <LegalSheet tab={legal} onTab={setLegal} onClose={() => setLegal(null)} />}
 
+        <button
+          className={p.logout}
+          disabled={leaving}
+          onClick={async () => {
+            setLeaving(true);
+            await logout().catch(() => {});
+            router.replace("/entrar");
+          }}
+        >
+          <span className="material-symbols-rounded">logout</span>
+          {leaving ? "Cerrando sesión…" : "Cerrar sesión"}
+        </button>
+
+        <div className={p.danger}>
+          <button className={p.deleteBtn} data-confirm={delConfirm} onClick={deleteAccount} onBlur={() => setDelConfirm(false)} disabled={busy}>
+            {delConfirm ? "Sí, eliminar mi cuenta" : "Eliminar cuenta"}
+          </button>
+          <span>{delConfirm ? "Se borran todos tus movimientos, tarjetas y metas. No se puede deshacer." : "Borra tu cuenta y todos tus datos."}</span>
+        </div>
+          </>
+        )}
+
+        {tab === "prefs" && (
+          <>
         <section className={p.section}>
           <span className={p.sectionTitle}>Preferencias</span>
           <div className={p.row}>
@@ -246,47 +280,50 @@ export function ProfilePanel() {
           </label>
         </section>
 
-        <button
-          className={p.linkRow}
-          onClick={() => {
-            setProfileOpen(false);
-            router.push("/bienvenida");
-          }}
-        >
-          <span className="material-symbols-rounded">tune</span>
-          <span className={p.linkText}>
-            Ingresos, tarjetas y gastos fijos
-            <small>Rehacé el onboarding cuando quieras</small>
-          </span>
-          <span className="material-symbols-rounded">chevron_right</span>
-        </button>
+          </>
+        )}
 
-        <div className={p.legalLinks}>
-          <button onClick={() => setLegal("terms")}>Términos</button>
-          <span>·</span>
-          <button onClick={() => setLegal("privacy")}>Privacidad</button>
-        </div>
-        {legal && <LegalSheet tab={legal} onTab={setLegal} onClose={() => setLegal(null)} />}
+        {tab === "inv" && (
+          <>
+        <InvitesSection />
 
-        <button
-          className={p.logout}
-          disabled={leaving}
-          onClick={async () => {
-            setLeaving(true);
-            await logout().catch(() => {});
-            router.replace("/entrar");
-          }}
-        >
-          <span className="material-symbols-rounded">logout</span>
-          {leaving ? "Cerrando sesión…" : "Cerrar sesión"}
-        </button>
+          </>
+        )}
 
-        <div className={p.danger}>
-          <button className={p.deleteBtn} data-confirm={delConfirm} onClick={deleteAccount} onBlur={() => setDelConfirm(false)} disabled={busy}>
-            {delConfirm ? "Sí, eliminar mi cuenta" : "Eliminar cuenta"}
+        {tab === "auto" && (
+          <>
+        <section className={p.section}>
+          <span className={p.sectionTitle}>Carga automática</span>
+          <button
+            className={p.rowBtn}
+            onClick={() => {
+              setProfileOpen(false);
+              setAutoSheet("sources");
+            }}
+          >
+            <span className="material-symbols-rounded">bolt</span>
+            Fuentes
+            <span className="material-symbols-rounded" style={{ marginLeft: "auto" }}>
+              chevron_right
+            </span>
           </button>
-          <span>{delConfirm ? "Se borran todos tus movimientos, tarjetas y metas. No se puede deshacer." : "Borra tu cuenta y todos tus datos."}</span>
-        </div>
+          <button
+            className={p.rowBtn}
+            onClick={() => {
+              setProfileOpen(false);
+              setAutoSheet("detected");
+            }}
+          >
+            <span className="material-symbols-rounded">inbox</span>
+            Gastos detectados
+            <span className="material-symbols-rounded" style={{ marginLeft: "auto" }}>
+              chevron_right
+            </span>
+          </button>
+        </section>
+
+          </>
+        )}
       </div>
     </div>
   );

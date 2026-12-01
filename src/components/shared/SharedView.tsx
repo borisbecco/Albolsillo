@@ -24,6 +24,12 @@ const TAG: Record<PersonDto["status"], { label: string; bg: string; fg: string }
   contact: { label: "Contacto", bg: "var(--sel)", fg: "var(--mut)" },
 };
 
+const HOW: [string, string, string][] = [
+  ["call_split", "Se divide en partes iguales", "Elegís quién pagó y entre quiénes. Cada uno pone lo mismo y solo tu parte se suma a tus gastos del mes."],
+  ["balance", "Llevamos la cuenta", "Con cada contacto ves quién le debe a quién. Cuando alguien te paga, tocá Me pagó y la deuda queda saldada."],
+  ["visibility", "Qué ve la otra persona", "Si usa Albolsillo, ve solo los gastos que comparten y el saldo entre ustedes. No ve tus cuentas, tarjetas ni el resto de tus movimientos."],
+];
+
 /** Aviso tras invitar: si no salió el mail (sin mails configurados), se copia el link para pasarlo por WhatsApp. */
 async function inviteNotice(name: string, r: { mailSent: boolean | null; link: string | null }, sent: string) {
   if (r.mailSent || !r.link) return sent;
@@ -36,6 +42,8 @@ export function SharedView() {
   const { people, shared, rate, settle, invitePerson } = useData();
   const [inviteFor, setInviteFor] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
+  // "Cómo funciona": abierto mientras hay pocos gastos; lo que elija la persona manda.
+  const [howOpen, setHowOpen] = useState<boolean | null>(null);
 
   if (!people.length && !shared.length && !forced.shared) return <EmptyState copy={EMPTY.shared!} />;
 
@@ -67,11 +75,33 @@ export function SharedView() {
         </div>
       </div>
 
+      <section className={s.how}>
+        <div className={s.howHead}>
+          <strong>Cómo funciona</strong>
+          <button className={s.howToggle} aria-expanded={howOpen ?? shared.length < 3} onClick={() => setHowOpen(!(howOpen ?? shared.length < 3))}>
+            {(howOpen ?? shared.length < 3) ? "Ocultar" : "Ver"}
+          </button>
+        </div>
+        {(howOpen ?? shared.length < 3) && (
+          <div className={s.howList}>
+            {HOW.map(([icon, title, text]) => (
+              <div key={icon} className={s.howItem}>
+                <span className="material-symbols-rounded">{icon}</span>
+                <span>
+                  <strong>{title}</strong>
+                  {text}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div className={s.cols}>
         <section className={s.panel}>
           <div className={s.panelHead}>
             <strong>Contactos</strong>
-            <span>Los que usan Albolsillo ven los mismos gastos y saldos que vos.</span>
+            <span>Los que usan Albolsillo ven los gastos que comparten con vos y el saldo entre ustedes.</span>
           </div>
           {people.map((p) => {
             const b = bal[p.id] ?? 0;

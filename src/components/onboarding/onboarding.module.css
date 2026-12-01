@@ -511,3 +511,13 @@
   font-size: 12px;
   color: var(--dim);
 }
+
+/* Celular: nombre arriba; monto, día y quitar abajo a la derecha (v16) */
+@media (max-width: 759px) {
+  .billName {
+    flex: 1 1 calc(100% - 52px);
+  }
+  .billMeta {
+    margin-left: auto;
+  }
+}

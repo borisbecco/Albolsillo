@@ -114,13 +114,16 @@ export function InvitesSection() {
               <div key={i.id} className={p.invRow}>
                 <span className={p.invAvatar}>{i.email[0]?.toUpperCase()}</span>
                 <span className={p.invText}>
-                  <span>{i.email}</span>
+                  {/* El estado va al lado del nombre (en el celular no se corta). */}
+                  <span className={p.invName}>
+                    <span>{i.email}</span>
+                    <span className={p.invStatus} style={{ color, background: `color-mix(in oklch, ${color} 14%, transparent)` }}>
+                      {label}
+                    </span>
+                  </span>
                   <small>
                     {i.code} · {shortDate(i.created_at)}
                   </small>
-                </span>
-                <span className={p.invStatus} style={{ color, background: `color-mix(in oklch, ${color} 14%, transparent)` }}>
-                  {label}
                 </span>
                 {i.status === "pending" && (
                   <>

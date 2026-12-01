@@ -97,7 +97,7 @@ export const EMPTY: Partial<Record<ViewId, EmptyCopy>> = {
   shared: {
     icon: "group",
     title: "Dividí gastos sin hacer cuentas",
-    text: "Agregá a las personas con las que compartís gastos. Si las invitás a Albolsillo, ven los mismos saldos que vos.",
+    text: "Agregá a las personas con las que compartís gastos. Si las invitás a Albolsillo, ven solo los gastos que comparten y el saldo entre ustedes.",
     cta: { label: "Agregar contacto", icon: "person_add", action: "newPerson" },
   },
   debts: {

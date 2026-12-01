@@ -134,7 +134,7 @@ export const HELP: HelpTopic[] = [
     qs: [
       [
         "¿Cómo registro que pagué la tarjeta?",
-        "En Plan, tocá Registrar pago en la tarjeta (o tocá la tarjeta en “Qué pagar este mes”, en Inicio). Elegí cuánto pagaste (lo recomendado, el mínimo o el total) y de qué cuenta salió. Se descuenta de esa cuenta y el plan se recalcula.",
+        "En Plan, tocá Registrar pago en la tarjeta (o tocá la tarjeta en “Mis tarjetas”, en Inicio). Elegí cuánto pagaste (lo recomendado, el mínimo o el total) y de qué cuenta salió. Se descuenta de esa cuenta y el plan se recalcula.",
       ],
       [
         "¿Por qué el pago de la tarjeta no cuenta como gasto?",
@@ -162,7 +162,7 @@ export const HELP: HelpTopic[] = [
       ],
       [
         "¿Qué estrategia me conviene?",
-        "Menos interés paga primero la tarjeta con la tasa más alta: es la que menos te cuesta. Deuda más chica primero te saca deudas de encima más rápido. Por vencimiento sigue el orden de las fechas.",
+        "Evitar intereses paga completa la tarjeta que vence primero, para que no te cobren interés este mes. Avalancha paga primero la tarjeta con la tasa más alta: es la que menos interés te cuesta en total. Bola de nieve paga primero el saldo más chico y te saca deudas de encima más rápido.",
       ],
     ],
   },
