@@ -8,7 +8,6 @@ import { EMPTY } from "@/lib/nav";
 import { useData, type Tx } from "@/components/data/DataContext";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { useShell } from "@/components/shell/ShellContext";
-import { ACCOUNT_KINDS } from "@/components/accounts/kinds";
 import { ExportMenu } from "./ExportMenu";
 import { TxIcon } from "./parts";
 import m from "./movements.module.css";
@@ -25,7 +24,8 @@ function dayLabel(ymd: string) {
 
 export function MovementsView() {
   const { month, user, setDetailId, movAccount, setMovAccount, setAutoSheet } = useShell();
-  const { transactions, accounts, toDisplay, deleteTxs, detected, duplicates } = useData();
+  const { transactions, accounts, cards, toDisplay, deleteTxs, detected, duplicates } = useData();
+  // Filtro por cuenta o medio de pago: id de cuenta, "cards" (cualquier tarjeta) o "card:<id>".
   const accFilter = accounts.find((x) => x.id === movAccount) ?? null;
   const [q, setQ] = useState("");
   const [type, setType] = useState<TypeFilter>("all");
@@ -61,16 +61,18 @@ export function MovementsView() {
   );
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
+    const srcMatch = (t: Tx) =>
+      !movAccount ? true : movAccount === "cards" ? !!t.card_id : movAccount.startsWith("card:") ? t.card_id === movAccount.slice(5) : t.account_id === movAccount;
     return inMonth.filter(
       (t) =>
-        (!accFilter || t.account_id === accFilter.id) &&
+        srcMatch(t) &&
         (type === "all" || t.type === type) &&
         (cat === "all" || t.category_id === cat) &&
         (!needle ||
           t.description.toLowerCase().includes(needle) ||
           CATEGORY_BY_ID[t.category_id]?.name.toLowerCase().includes(needle)),
     );
-  }, [inMonth, q, type, cat, accFilter]);
+  }, [inMonth, q, type, cat, movAccount]);
 
   const cur = user.display_currency;
   const sumOf = (list: Tx[], ty: "in" | "out") =>
@@ -140,6 +142,26 @@ export function MovementsView() {
             </button>
           ))}
         </div>
+        <select
+          className={m.srcSelect}
+          aria-label="Cuenta o medio de pago"
+          value={movAccount ?? ""}
+          data-active={!!movAccount || undefined}
+          onChange={(e) => setMovAccount(e.target.value || null)}
+        >
+          <option value="">Todas las cuentas y medios</option>
+          {accounts.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+          {cards.length > 0 && <option value="cards">Cualquier tarjeta</option>}
+          {cards.map((c) => (
+            <option key={c.id} value={`card:${c.id}`}>
+              {c.last4 ? `${c.name} · ${c.last4}` : c.name}
+            </option>
+          ))}
+        </select>
         <button
           className={m.exportBtn}
           data-tour="select"
@@ -177,21 +199,6 @@ export function MovementsView() {
         />
       </div>
 
-      {accFilter && (
-        <div>
-          <button
-            className={m.accFilter}
-            onClick={() => setMovAccount(null)}
-            title="Quitar filtro"
-          >
-            <span className="material-symbols-rounded">
-              {ACCOUNT_KINDS[accFilter.kind].icon}
-            </span>
-            {accFilter.name}
-            <span className="material-symbols-rounded">close</span>
-          </button>
-        </div>
-      )}
 
       <div className={m.cats} role="group" aria-label="Categoría">
         {[{ id: "all", name: "Todas", icon: "apps" }, ...CATEGORIES].map(

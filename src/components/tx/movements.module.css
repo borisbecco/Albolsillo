@@ -574,3 +574,29 @@
   display: grid;
   place-items: center;
 }
+
+/* Filtro por cuenta o medio de pago */
+.srcSelect {
+  height: 44px;
+  max-width: 220px;
+  padding: 0 34px 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.srcSelect[data-active] {
+  border-color: var(--acc);
+}
+
+@media (max-width: 759px) {
+  .srcSelect {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}
