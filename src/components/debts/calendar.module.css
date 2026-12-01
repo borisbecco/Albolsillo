@@ -236,3 +236,114 @@
     display: none;
   }
 }
+
+/* ─── Agenda (v16) ─── */
+.agendaWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.viewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.viewTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.viewTitle strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.viewTitle span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.seg {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--elev);
+}
+
+.seg button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: var(--cardsh);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--cardsh);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.groupHead strong {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.groupHead > span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.groupHead .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.date {
+  width: 36px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.date strong {
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.item[data-paid="true"] .itemMain span:first-child {
+  text-decoration: line-through;
+  color: var(--mut);
+}

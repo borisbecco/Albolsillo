@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { catColor } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
-import { MONTH_FULL, todayAR } from "@/lib/month";
+import { MONTH_FULL, MONTH_SHORT, todayAR } from "@/lib/month";
 import { EMPTY } from "@/lib/nav";
 import { useData } from "@/components/data/DataContext";
 import { EmptyState } from "@/components/shell/EmptyState";
@@ -17,6 +17,12 @@ const WD_HEAD = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const WD_HEAD_SHORT = ["L", "M", "M", "J", "V", "S", "D"];
 const CARD_COLOR = "var(--blue)";
 
+const VIEW_KEY = "ab-cal-view";
+
+/** Días entre hoy y el vencimiento (negativo = vencido). */
+const daysTo = (month: string, day: number, today: string) =>
+  Math.round((Date.parse(`${month}-${String(day).padStart(2, "0")}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+
 const dot = (o: Obligation) => (o.kind === "card" ? CARD_COLOR : catColor(o.categoryId ?? "otros"));
 
 export function CalendarView() {
@@ -26,6 +32,19 @@ export function CalendarView() {
   const today = todayAR();
   const isCurrent = today.startsWith(month);
   const [selected, setSelected] = useState<{ month: string; day: number }>({ month, day: isCurrent ? Number(today.slice(8)) : 1 });
+  const [view, setView] = useState<"agenda" | "cal">(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === "cal" ? "cal" : "agenda";
+    } catch {
+      return "agenda";
+    }
+  });
+  const pickView = (v: "agenda" | "cal") => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {}
+  };
   // Al cambiar de mes en el encabezado, la selección vuelve a hoy o al 1.
   const selDay = selected.month === month ? selected.day : isCurrent ? Number(today.slice(8)) : 1;
 
@@ -57,7 +76,92 @@ export function CalendarView() {
     if (ok && !o.paid) flash(`${o.name} marcado como pagado`, "gasto");
   };
 
+  const row = (o: Obligation, withDate = false) => {
+    const due = dueInfo(month, o.day, o.paid);
+    return (
+      <div key={o.key} className={c.item} data-paid={withDate && o.paid}>
+        {withDate && (
+          <span className={c.date}>
+            <strong>{o.day}</strong>
+            {MONTH_SHORT[m - 1]}
+          </span>
+        )}
+        {o.kind === "card" ? <span className={`${c.cardIcon} material-symbols-rounded`}>credit_card</span> : <CatIcon id={o.categoryId ?? "otros"} />}
+        <button className={c.itemMain} onClick={() => setDebtSheet({ kind: o.kind, id: o.id })}>
+          <span>{o.name}</span>
+          <span style={{ color: due.color, fontSize: 12 }}>{due.label}</span>
+        </button>
+        <span className={c.itemAmount}>{formatMoney(o.amount, o.currency)}</span>
+        {o.kind === "card" ? (
+          <button
+            className={c.pay}
+            aria-pressed={o.paid}
+            disabled={isPastMonth}
+            onClick={() => setDebtSheet({ kind: "cardpay", id: o.id })}
+            title={o.paid ? "Pagado · registrar otro pago" : "Registrar pago"}
+          >
+            <span className="material-symbols-rounded">{o.paid ? "check_circle" : "radio_button_unchecked"}</span>
+          </button>
+        ) : (
+          <button className={c.pay} aria-pressed={o.paid} disabled={isPastMonth} onClick={() => toggle(o)} title={o.paid ? "Deshacer el pago" : "Marcar como pagado"}>
+            <span className="material-symbols-rounded">{o.paid ? "check_circle" : "radio_button_unchecked"}</span>
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const pending = obligations.filter((o) => !o.paid);
+  const ars = (l: Obligation[]) => l.reduce((x, o) => x + (o.currency === "ARS" ? o.amount : 0), 0);
+  const groups: [string, string, string, Obligation[]][] = [
+    ["Vencidos", "error", "var(--red)", pending.filter((o) => daysTo(month, o.day, today) < 0)],
+    ["Próximos 7 días", "schedule", "var(--amb)", pending.filter((o) => daysTo(month, o.day, today) >= 0 && daysTo(month, o.day, today) <= 7)],
+    ["Más adelante", "event", "var(--fg)", pending.filter((o) => daysTo(month, o.day, today) > 7)],
+    ["Pagados", "check_circle", "var(--pos)", obligations.filter((o) => o.paid)],
+  ];
+
+  const header = (
+    <div className={c.viewHead}>
+      <span className={c.viewTitle}>
+        <strong>{view === "agenda" ? "Próximos vencimientos" : `Calendario de ${MONTH_FULL[m - 1].toLowerCase()}`}</strong>
+        <span>{pending.length ? `${pending.length} ${pending.length === 1 ? "pendiente" : "pendientes"} · ${formatMoney(ars(pending), "ARS")}` : "Todo pagado este mes"}</span>
+      </span>
+      <div className={c.seg} role="group" aria-label="Vista">
+        <button aria-pressed={view === "agenda"} onClick={() => pickView("agenda")}>
+          Agenda
+        </button>
+        <button aria-pressed={view === "cal"} onClick={() => pickView("cal")}>
+          Calendario
+        </button>
+      </div>
+    </div>
+  );
+
+  if (view === "agenda")
+    return (
+      <div className={c.agendaWrap}>
+        {header}
+        {!obligations.length && <div className={c.empty}>No tenés vencimientos cargados este mes.</div>}
+        {groups
+          .filter((g) => g[3].length)
+          .map(([label, icon, color, list]) => (
+            <section key={label} className={c.group}>
+              <div className={c.groupHead}>
+                <span className="material-symbols-rounded" style={{ color }}>
+                  {icon}
+                </span>
+                <strong>{label}</strong>
+                <span>{formatMoney(ars(list), "ARS")}</span>
+              </div>
+              {list.map((o) => row(o, true))}
+            </section>
+          ))}
+      </div>
+    );
+
   return (
+    <div className={c.agendaWrap}>
+    {header}
     <div className={c.wrap}>
       <section className={c.calendar} aria-label={`Calendario de ${MONTH_FULL[m - 1]}`}>
         <div className={c.head}>
@@ -98,41 +202,10 @@ export function CalendarView() {
         <div className={c.sideTitle}>
           {WD[selDate.getUTCDay()]} {selDay} de {MONTH_FULL[m - 1].toLowerCase()}
         </div>
-        {selEvents.map((o) => {
-          const due = dueInfo(month, o.day, o.paid);
-          return (
-            <div key={o.key} className={c.item}>
-              {o.kind === "card" ? (
-                <span className={`${c.cardIcon} material-symbols-rounded`}>credit_card</span>
-              ) : (
-                <CatIcon id={o.categoryId ?? "otros"} />
-              )}
-              <button className={c.itemMain} onClick={() => setDebtSheet({ kind: o.kind, id: o.id })}>
-                <span>{o.name}</span>
-                <span style={{ color: due.color, fontSize: 12 }}>{due.label}</span>
-              </button>
-              <span className={c.itemAmount}>{formatMoney(o.amount, o.currency)}</span>
-              {o.kind === "card" && (
-                <button
-                  className={c.pay}
-                  aria-pressed={o.paid}
-                  disabled={isPastMonth}
-                  onClick={() => setDebtSheet({ kind: "cardpay", id: o.id })}
-                  title={o.paid ? "Pagado · registrar otro pago" : "Registrar pago"}
-                >
-                  <span className="material-symbols-rounded">{o.paid ? "check_circle" : "radio_button_unchecked"}</span>
-                </button>
-              )}
-              {o.kind !== "card" && (
-                <button className={c.pay} aria-pressed={o.paid} disabled={isPastMonth} onClick={() => toggle(o)} title={o.paid ? "Deshacer el pago" : "Marcar como pagado"}>
-                  <span className="material-symbols-rounded">{o.paid ? "check_circle" : "radio_button_unchecked"}</span>
-                </button>
-              )}
-            </div>
-          );
-        })}
+        {selEvents.map((o) => row(o))}
         {!selEvents.length && <div className={c.empty}>Sin vencimientos este día.</div>}
       </section>
+    </div>
     </div>
   );
 }
