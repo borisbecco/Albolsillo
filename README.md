@@ -43,7 +43,9 @@ El diseño de referencia (prototipos, modelo de datos, API, mails y marca) está
    - Job diario: `CRON_SECRET` (32+ caracteres al azar).
    - Carga automática: `INBOX_ADDRESS` (la cuenta de Gmail de la app, ej. `albolsillo.entrada@gmail.com`) e
      `INBOX_APP_PASSWORD` (contraseña de aplicación de Google; la cuenta necesita verificación en dos pasos).
-3. `railway.json` configura build, pre-deploy (migraciones + seed), arranque y healthcheck.
+3. `railway.json` configura build, arranque y healthcheck. Las migraciones y el seed corren en `npm run start`
+   (antes de `next start`): si una migración falla, la versión nueva no arranca y queda la anterior. Para aplicarlas
+   a mano en producción: `npm run db:deploy:prod`.
 4. Job diario de avisos: un servicio Cron en Railway con horario `0 11 * * *` (8:00 de Argentina) que corra
    `curl -fsS -X POST "$APP_URL/api/v1/cron/alerts" -H "Authorization: Bearer $CRON_SECRET"`.
 5. Casilla de reenvío: otro servicio Cron con horario `*/5 * * * *` que corra
