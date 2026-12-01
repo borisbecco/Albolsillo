@@ -5,6 +5,15 @@ run("Ingresos en la bienvenida", async ({ check, ctx }) => {
   const u = await newUser("ingr", { onboarding: null, tour: false });
   const page = await login(ctx, u, { waitFor: "text=¿Dónde te depositan el sueldo?" });
   check("otros ingresos: sin cuenta hasta poner monto", (await page.locator("text=¿Dónde los recibís?").count()) === 0);
+  // Perfil: sin tarjetas ni préstamos se saltean Tarjetas y Estrategia
+  await page.locator("[role=group][aria-label='¿Tenés tarjetas de crédito?'] button:has-text('No')").click();
+  await page.locator("[role=group][aria-label='¿Tenés préstamos?'] button:has-text('No')").click();
+  check("perfil: saltea pasos", (await page.locator("text=Con lo que respondiste son 2 pasos. Salteamos Tarjetas y Estrategia.").count()) === 1);
+  await page.locator("[role=group][aria-label='¿Cómo cobrás?'] button:has-text('Independiente')").click();
+  check("independiente: cambia las etiquetas", (await page.locator("text=Ingreso promedio por mes").count()) === 1);
+  await page.locator("[role=group][aria-label='¿Cómo cobrás?'] button:has-text('Sueldo fijo')").click();
+  await page.locator("[role=group][aria-label='¿Tenés tarjetas de crédito?'] button:has-text('Sí')").click();
+  await page.locator("[role=group][aria-label='¿Tenés préstamos?'] button:has-text('Sí')").click();
   await page.locator("input[placeholder='2.400.000']").pressSequentially("1.500.000");
   await page.locator("input[placeholder='1']").first().fill("1");
   let combos = page.getByRole("combobox");

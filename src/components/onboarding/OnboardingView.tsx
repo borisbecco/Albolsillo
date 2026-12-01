@@ -44,7 +44,7 @@ function billCategory(name: string) {
 export function OnboardingView() {
   const router = useRouter();
   const { user, flash, onboardingStep, setOnboardingStep } = useShell();
-  const { cards: savedCards, bills: savedBills, accounts, saveOnboarding } = useData();
+  const { cards: savedCards, bills: savedBills, accounts, loans, saveOnboarding } = useData();
   const redo = !!user.onboarded_at;
 
   // Arranca en el paso pedido (p. ej. "Sumá tarjetas" abre Tarjetas) y lo deja en 0 para la próxima.
@@ -76,6 +76,16 @@ export function OnboardingView() {
     savedBills.map((b) => ({ key: b.id, id: b.id, name: b.name, amount: fromDec(b.amount), due: String(b.due_day), category: b.category_id, currency: b.currency })),
   );
   const [strategy, setStrategy] = useState(user.pay_strategy);
+  // Perfil (v16): cómo cobra y si tiene tarjetas o préstamos; saltea los pasos que no aplican.
+  const [earn, setEarn] = useState<"fijo" | "indep" | "ambas">("fijo");
+  const [hasCards, setHasCards] = useState<boolean | null>(savedCards.length ? true : null);
+  const [hasLoans, setHasLoans] = useState<boolean | null>(loans.length ? true : null);
+  const active = [0, ...(hasCards !== false ? [1] : []), 2, ...(hasCards !== false || hasLoans !== false ? [3] : [])];
+  const lastStep = active[active.length - 1];
+  const nextOf = (s: number) => active.find((x) => x > s) ?? s;
+  const prevOf = (s: number) => [...active].reverse().find((x) => x < s) ?? 0;
+  const skipped = STEPS.filter((_, i) => !active.includes(i));
+  const indep = earn === "indep";
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const month = currentMonth();
@@ -125,7 +135,7 @@ export function OnboardingView() {
   };
 
   const finish = async () => {
-    for (let s = 0; s < 4; s++) {
+    for (const s of active) {
       const e = validate(s);
       if (e) {
         setStep(s);
@@ -193,7 +203,7 @@ export function OnboardingView() {
         </div>
 
         <nav className={o.steps} aria-label="Pasos">
-          {STEPS.map((label, i) => (
+          {STEPS.map((label, i) => !active.includes(i) ? null : (
             <button key={label} className={o.step} data-done={i <= step} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
               <span className={o.bar} />
               {label}
@@ -207,17 +217,62 @@ export function OnboardingView() {
         </div>
 
         <div className={o.body} key={step}>
+          {step === 0 && !redo && (
+            <div className={o.profile} data-screen-label="Onboarding · Perfil">
+              <div className={o.profileQ}>
+                <span>¿Cómo cobrás?</span>
+                <div className={o.profileSeg} role="group" aria-label="¿Cómo cobrás?">
+                  {(
+                    [
+                      ["fijo", "Sueldo fijo"],
+                      ["indep", "Independiente"],
+                      ["ambas", "Las dos cosas"],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button key={v} aria-pressed={earn === v} onClick={() => setEarn(v)}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className={o.profileQ}>
+                <span>¿Tenés tarjetas de crédito?</span>
+                <div className={o.profileSeg} role="group" aria-label="¿Tenés tarjetas de crédito?">
+                  <button aria-pressed={hasCards === true} onClick={() => setHasCards(true)}>
+                    Sí
+                  </button>
+                  <button aria-pressed={hasCards === false} onClick={() => setHasCards(false)}>
+                    No
+                  </button>
+                </div>
+              </div>
+              <div className={o.profileQ}>
+                <span>¿Tenés préstamos?</span>
+                <div className={o.profileSeg} role="group" aria-label="¿Tenés préstamos?">
+                  <button aria-pressed={hasLoans === true} onClick={() => setHasLoans(true)}>
+                    Sí
+                  </button>
+                  <button aria-pressed={hasLoans === false} onClick={() => setHasLoans(false)}>
+                    No
+                  </button>
+                </div>
+              </div>
+              <span className={o.profileNote}>
+                Con lo que respondiste son {active.length} pasos{skipped.length ? `. Salteamos ${skipped.length === 1 ? skipped[0] : `${skipped.slice(0, -1).join(", ")} y ${skipped[skipped.length - 1]}`}` : ""}.
+              </span>
+            </div>
+          )}
           {step === 0 && (
             <div className={o.incomeGrid}>
               <label className={o.field}>
                 <span className={o.fieldHead}>
-                  Sueldo mensual neto
+                  {indep ? "Ingreso promedio por mes" : "Sueldo mensual neto"}
                   <CurSeg value={salaryCur} onChange={setSalaryCur} />
                 </span>
                 <input className={o.big} value={salary} onChange={(e) => edit(setSalary)(maskAmountEvent(e))} inputMode="decimal" placeholder="2.400.000" autoFocus />
               </label>
               <label className={o.field}>
-                <span className={o.fieldHead}>Día de cobro</span>
+                <span className={o.fieldHead}>{indep ? "Día en que solés cobrar" : "Día de cobro"}</span>
                 <input className={o.big} value={payday} onChange={(e) => edit(setPayday)(digits(e.target.value, 2))} inputMode="numeric" placeholder="1" />
               </label>
               <DepositPicker
@@ -391,11 +446,11 @@ export function OnboardingView() {
         )}
 
         <div className={o.footer}>
-          <button className={o.back} style={{ visibility: step > 0 ? "visible" : "hidden" }} onClick={() => go(step - 1)}>
+          <button className={o.back} style={{ visibility: step > 0 ? "visible" : "hidden" }} onClick={() => go(prevOf(step))}>
             Atrás
           </button>
-          {step < 3 ? (
-            <button className={o.next} onClick={() => go(step + 1)}>
+          {step < lastStep ? (
+            <button className={o.next} onClick={() => go(nextOf(step))}>
               Siguiente<span className="material-symbols-rounded">arrow_forward</span>
             </button>
           ) : (
@@ -405,6 +460,17 @@ export function OnboardingView() {
             </button>
           )}
         </div>
+        {step < lastStep && step > 0 && (
+          <button
+            className={o.omit}
+            onClick={() => {
+              setErr("");
+              setStep(nextOf(step));
+            }}
+          >
+            Omitir este paso
+          </button>
+        )}
       </div>
     </main>
   );
