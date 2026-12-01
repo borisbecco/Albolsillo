@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" data-theme="dark" className={`${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="es-AR" data-theme="light" className={`${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Aplica el tema guardado antes de pintar, para que no parpadee. */}
         <script

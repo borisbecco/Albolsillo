@@ -149,7 +149,7 @@ model User {
   name                String
   email               String      @unique @db.Citext
   passwordHash        String      @map("password_hash") // argon2id
-  theme               Theme       @default(dark)
+  theme               Theme       @default(light)
   displayCurrency     Currency    @default(ARS) @map("display_currency")
   rateType            RateType    @default(blue) @map("rate_type")
   manualRate          Decimal?    @map("manual_rate") @db.Decimal(14, 2)

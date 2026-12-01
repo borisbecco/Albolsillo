@@ -9,7 +9,7 @@
   --line2: rgba(132, 183, 255, 0.16);
   --fg: #ffffff;
   --mut: #9ba3b4;
-  --dim: #626b7d;
+  --dim: #7a8396;
   --acc: #447bf6;
   --acc2: #84b7ff;
   --deep: #1954b4;
@@ -33,7 +33,7 @@
   --line2: rgba(25, 84, 180, 0.17);
   --fg: #0a0b0f;
   --mut: #525a6b;
-  --dim: #7c8597;
+  --dim: #646d80;
   --acc: #3b6fe8;
   --acc2: #1954b4;
   --deep: #1954b4;
@@ -186,4 +186,10 @@ button:not(:disabled):active,
 a:active,
 [role="button"]:active {
   scale: 0.97;
+}
+
+/* Foco visible con teclado en botones, links y filas (v13 › Accesibilidad). */
+:where(button, a, summary, [role="button"], [role="tab"], [role="option"]):focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
