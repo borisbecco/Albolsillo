@@ -10,16 +10,17 @@ import { applyToBalance, toDate } from "@/lib/transactions";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const Body = z.object({ month: Month, today: z.iso.date().optional() });
+const Body = z.object({ month: Month, today: z.iso.date().optional(), paused: z.boolean().optional() });
 
 /**
  * POST /bills/:id/pay { month }: "Marcar como pagado". Crea el pago del mes y un movimiento
  * (gasto recurrente con bill_id) que descuenta de la cuenta del gasto fijo, si tiene.
+ * Con { paused: true } (pausar una suscripción este mes) se marca resuelto sin movimiento.
  */
 export const POST = handle(async (req: Request, { params }: Ctx) => {
   const userId = await requireUserId(req);
   const { id } = await params;
-  const { month, today } = await readBody(req, Body);
+  const { month, today, paused } = await readBody(req, Body);
 
   const result = await prisma.$transaction(async (db) => {
     const bill = await db.bill.findFirst({ where: { id, userId, deletedAt: null } });
@@ -27,6 +28,13 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
     const existing = await db.billPayment.findUnique({ where: { billId_month: { billId: id, month } } });
     if (existing && !existing.deletedAt) throw new ApiError(409, "already_paid", `${bill.name} ya está pagado este mes.`);
 
+    if (paused) {
+      const data = { deletedAt: null, paidAt: null, transactionId: null, paused: true };
+      const payment = existing
+        ? await db.billPayment.update({ where: { id: existing.id }, data })
+        : await db.billPayment.create({ data: { userId, billId: id, month, paused: true } });
+      return { payment, tx: null, acc: null };
+    }
     const account = bill.accountId ? await db.account.findFirst({ where: { id: bill.accountId, deletedAt: null } }) : null;
     const tx = await db.transaction.create({
       data: {
@@ -47,7 +55,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
     });
     await applyToBalance(db, tx, 1);
     const payment = existing
-      ? await db.billPayment.update({ where: { id: existing.id }, data: { deletedAt: null, paidAt: new Date(), transactionId: tx.id } })
+      ? await db.billPayment.update({ where: { id: existing.id }, data: { deletedAt: null, paidAt: new Date(), transactionId: tx.id, paused: false } })
       : await db.billPayment.create({ data: { userId, billId: id, month, paidAt: new Date(), transactionId: tx.id } });
     const acc = tx.accountId ? await db.account.findUnique({ where: { id: tx.accountId } }) : null;
     return { payment, tx, acc };
@@ -55,8 +63,8 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
 
   return Response.json(
     {
-      payment: { bill_id: id, month, paid_at: result.payment.paidAt?.toISOString() ?? null, transaction_id: result.tx.id },
-      transaction: txDto(result.tx),
+      payment: { bill_id: id, month, paid_at: result.payment.paidAt?.toISOString() ?? null, transaction_id: result.tx?.id ?? null, paused: result.payment.paused },
+      transaction: result.tx ? txDto(result.tx) : null,
       account: result.acc ? accountDto(result.acc) : null,
     },
     { status: 201 },

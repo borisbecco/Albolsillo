@@ -49,7 +49,7 @@ export const GET = handle(async (req: Request) => {
     people: people.map(personDto),
     transactions: transactions.map(txDto),
     bills: bills.map(billDto),
-    bill_payments: billPayments.map((p) => ({ bill_id: p.billId, month: p.month, transaction_id: p.transactionId })),
+    bill_payments: billPayments.map((p) => ({ bill_id: p.billId, month: p.month, transaction_id: p.transactionId, paused: p.paused })),
     loans: loans.map(loanDto),
     budgets: budgets.map((b) => ({ month: b.month, category_id: b.categoryId, amount: b.amount.toFixed(2) })),
     goals: goals.map(goalDto),

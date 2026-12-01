@@ -67,7 +67,7 @@ export type InvestmentDraft = {
 
 export type BudgetRow = { month: string; category_id: string; amount: string };
 
-export type BillPayment = { bill_id: string; month: string; transaction_id: string | null };
+export type BillPayment = { bill_id: string; month: string; transaction_id: string | null; paused?: boolean };
 export type CardDraft = { name: string; balance: string; balance_usd?: string; min_payment: string; due_day: number; close_day: number; tna: string; last4: string | null };
 export type BillDraft = {
   name: string;
@@ -133,6 +133,8 @@ export type Data = {
   saveBill: (id: string | null, b: BillDraft) => Promise<boolean>;
   deleteBill: (id: string) => Promise<boolean>;
   payBill: (billId: string, month: string) => Promise<boolean>;
+  /** Pausa una suscripción este mes (cuenta como resuelta, sin movimiento). */
+  pauseBill: (billId: string, month: string) => Promise<boolean>;
   unpayBill: (billId: string, month: string) => Promise<boolean>;
   budgets: BudgetRow[];
   /** Límite de la categoría en el mes: el guardado o el predeterminado. */

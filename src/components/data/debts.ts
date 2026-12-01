@@ -104,6 +104,21 @@ export function useDebts(core: Core, initial: Bootstrap) {
     [fail, replaceAccount, setTransactions],
   );
 
+  /** Pausa una suscripción este mes: cuenta como resuelta, sin movimiento. */
+  const pauseBill = useCallback(
+    async (billId: string, month: string) => {
+      try {
+        await api(`/bills/${billId}/pay`, { method: "POST", body: JSON.stringify({ month, paused: true }) });
+        setBillPayments((l) => [...l.filter((p) => !(p.bill_id === billId && p.month === month)), { bill_id: billId, month, transaction_id: null, paused: true }]);
+        return true;
+      } catch (e) {
+        fail(e, "No pudimos pausarla. Probá de nuevo.");
+        return false;
+      }
+    },
+    [fail],
+  );
+
   const unpayBill = useCallback(
     async (billId: string, month: string) => {
       const p = billPayments.find((x) => x.bill_id === billId && x.month === month);
@@ -322,6 +337,7 @@ export function useDebts(core: Core, initial: Bootstrap) {
     saveBill,
     deleteBill,
     payBill,
+    pauseBill,
     unpayBill,
     isBillPaid,
     saveLoan,

@@ -15,6 +15,8 @@ import { useSummary } from "@/components/home/useSummary";
 import { CatIcon } from "@/components/tx/parts";
 import p from "./plan.module.css";
 import { Bolsi } from "@/components/bolsi/Bolsi";
+import { PlanCalc, StrategyTable } from "./PlanParts";
+import { TightSection } from "./TightSection";
 
 const STRATS: { id: Strategy; label: string; prio: string; icon: string; how: string }[] = [
   {
@@ -41,9 +43,9 @@ const STRATS: { id: Strategy; label: string; prio: string; icon: string; how: st
 ];
 
 export function PlanView() {
-  const { user, updatePrefs, flash, setDebtSheet } = useShell();
+  const { user, flash, setDebtSheet } = useShell();
   const { cards, bills, loans, transactions, toDisplay, payBill, installments } = useData();
-  const { plan, interest, income, C, pendingFixed, pendingBills, pendingLoans, reserve, toArs } = useSummary();
+  const { plan, interest, income, C, pendingFixed, pendingBills, pendingLoans, reserve, toArs, tight } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
   const month = currentMonth();
@@ -54,7 +56,6 @@ export function PlanView() {
   const avoided = plan.rows.reduce((s, r) => s + r.avoidedInterest, 0);
   const paying = plan.rows.reduce((s, r) => s + r.nextInterest, 0);
   const best = Math.min(interest.intereses, interest.avalancha, interest.bola);
-  const differs = new Set(Object.values(interest).map((v) => Math.round(v))).size > 1;
   const sel = STRATS.find((s) => s.id === user.pay_strategy) ?? STRATS[0];
   const bestLabel = STRATS.find((s) => interest[s.id] === best)?.label ?? "";
   const diff = interest[sel.id] - best;
@@ -82,7 +83,8 @@ export function PlanView() {
         <div className={p.heroTop}>
           <div className={p.heroMain}>
             <span>Para tarjetas este mes</span>
-            <strong style={{ color: plan.short || plan.over > 0 ? "var(--red)" : "var(--fg)" }}>{fmt(Math.max(0, plan.available))}</strong>
+            {/* Gris si no queda nada, ámbar si no cubre los mínimos; nunca rojo (v14). */}
+            <strong style={{ color: plan.available <= 0 ? "var(--mut)" : plan.available < plan.mins ? "var(--amb)" : "var(--fg)" }}>{fmt(Math.max(0, plan.available))}</strong>
           </div>
           <div className={p.badges}>
             <div className={p.badge} data-tone="pos">
@@ -115,7 +117,7 @@ export function PlanView() {
             </span>
           ))}
         </div>
-        {plan.short && (
+        {plan.short && !tight.isShort && (
           <div className={p.short} role="alert">
             <span className="material-symbols-rounded">warning</span>
             Faltan {fmt(plan.shortBy)} para cubrir los mínimos
@@ -129,23 +131,12 @@ export function PlanView() {
         )}
       </section>
 
+      <PlanCalc />
+      <TightSection />
+
       {plan.rows.length > 0 && (
         <>
-          <div className={p.strats} role="radiogroup" aria-label="Estrategia de pago">
-            {STRATS.map((s) => (
-              <button key={s.id} className={p.strat} role="radio" aria-checked={user.pay_strategy === s.id} onClick={() => updatePrefs({ pay_strategy: s.id })}>
-                <span className={`${p.stratIcon} material-symbols-rounded`}>{s.icon}</span>
-                <span className={p.stratText}>
-                  <strong>{s.label}</strong>
-                  <span>{s.prio}</span>
-                  <span style={{ color: interest[s.id] === best ? "var(--pos)" : "var(--fg)", fontWeight: 600 }}>
-                    {interest[s.id] > 0.5 ? `~${fmt(interest[s.id])} de interés` : "Sin interés"}
-                  </span>
-                </span>
-                {differs && interest[s.id] === best && <span className={p.best}>MENOS INTERÉS</span>}
-              </button>
-            ))}
-          </div>
+          <StrategyTable />
 
           <section className={p.how}>
             <div className={p.howHead}>

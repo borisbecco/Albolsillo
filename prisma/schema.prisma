@@ -442,6 +442,8 @@ model BillPayment {
   month         String    @db.Char(7)
   paidAt        DateTime? @map("paid_at") @db.Timestamptz
   transactionId String?   @unique @map("transaction_id") @db.Uuid
+  /// Suscripción pausada este mes desde "¿Qué pago primero?": cuenta como resuelta, sin movimiento.
+  paused        Boolean   @default(false)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt     DateTime? @map("deleted_at") @db.Timestamptz

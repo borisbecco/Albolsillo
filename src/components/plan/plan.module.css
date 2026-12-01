@@ -269,7 +269,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: -8px;
+  margin-top: 0;
 }
 
 .howHead {
@@ -643,4 +643,500 @@
   font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* ─── v16: secciones nuevas del plan ─── */
+.calc,
+.tight,
+.compare {
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--cardsh);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mut);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.ghostBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ghostBtn:hover {
+  border-color: var(--acc);
+}
+
+.ghostBtn .material-symbols-rounded {
+  font-size: 20px;
+}
+
+.linkBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.linkBtn .material-symbols-rounded {
+  font-size: 16px;
+}
+
+/* Cómo lo calculamos */
+.calc {
+  padding: 0;
+  gap: 0;
+}
+
+.calcToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calcToggle span:nth-child(2) {
+  flex: 1;
+}
+
+.calcToggle .material-symbols-rounded {
+  color: var(--mut);
+  font-size: 20px;
+}
+
+.calcList {
+  margin: 0;
+  padding: 0 20px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.calcRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.calcRow dt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.calcRow dt small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.calcRow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calcRow[data-total] dt,
+.calcRow[data-total] dd {
+  font-weight: 700;
+}
+
+/* Qué pago primero */
+.tightHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tightHeadIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--elev);
+  color: var(--acc);
+  font-size: 20px;
+}
+
+.tightTitle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tightTitle strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tightTitle span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.tightSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tightCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--elev);
+  min-width: 0;
+}
+
+.tightCell strong {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tightCell small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.tightLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.tightLabel .material-symbols-rounded {
+  font-size: 14px;
+}
+
+.tightInput {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.tightInput input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--line2);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.tightInput input:focus {
+  border-bottom-color: var(--acc);
+}
+
+.tightHold,
+.tightTip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tightHold {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in oklch, var(--amb) 12%, var(--panel));
+}
+
+.tightHold .material-symbols-rounded,
+.tightTip .material-symbols-rounded {
+  font-size: 18px;
+  color: var(--mut);
+  margin-top: 1px;
+}
+
+.tightBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tightBlockHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.tightBlockHead strong {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tightBlockHead > span:last-child:not(.material-symbols-rounded) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tightBlockHead .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.tightRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.tightN {
+  width: 20px;
+  flex: none;
+  padding-top: 8px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tightIcon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.tightName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tightName strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tightName > span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.tightName > span.tightCons {
+  color: var(--fg);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.tightAmt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding-top: 8px;
+}
+
+.tightAmt small {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tightEmpty {
+  padding: 8px 0;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+/* Comparativa de estrategias */
+.compareHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compareHead strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.compareHead span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.compareTable {
+  display: flex;
+  flex-direction: column;
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+button.compareRow {
+  cursor: pointer;
+}
+
+button.compareRow:hover {
+  background: var(--hover);
+}
+
+.compareRow[data-on] {
+  background: var(--sel);
+}
+
+.compareRow[data-head] {
+  padding-block: 4px 8px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.compareRow[data-min] {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.compareName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compareName > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.compareName strong {
+  font-weight: 600;
+}
+
+.compareName small {
+  font-size: 12px;
+}
+
+.compareName .material-symbols-rounded {
+  font-size: 20px;
+}
+
+.compareNote {
+  margin: 0;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.compareVerdict {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in oklch, var(--acc) 10%, var(--panel));
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.compareVerdict .material-symbols-rounded {
+  color: var(--acc);
+  font-size: 18px;
+}
+
+@media (max-width: 759px) {
+  .tight,
+  .compare {
+    padding: 16px;
+  }
+  .tightSummary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compareRow {
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  .compareName small {
+    display: none;
+  }
 }

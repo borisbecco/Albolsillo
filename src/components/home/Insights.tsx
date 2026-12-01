@@ -75,7 +75,7 @@ export function BolsiNoticed() {
         ? { icon: "error", text: `Te pasaste ${fmt(tight.spent - tight.limit)} en ${tight.name}`, href: VIEWS.budget.href, color: "var(--red)" }
         : { icon: "donut_large", text: `Llevás el ${Math.round((tight.spent / tight.limit) * 100)}% del presupuesto de ${tight.name}`, href: VIEWS.budget.href, color: "var(--amb)" },
     );
-  } else if (P) {
+  } else if (P && P.out > 0) {
     // Si no, la categoría variable que más subió contra el mes anterior, a la misma altura del mes.
     const share = today / daysInMonth(month);
     const up = Object.entries(C.byCat)

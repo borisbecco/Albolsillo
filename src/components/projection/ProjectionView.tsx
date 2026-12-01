@@ -1,15 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CATEGORIES } from "@/lib/categories";
+import { useState } from "react";
 import { formatMoney } from "@/lib/money";
-import { MONTH_FULL, MONTH_SHORT, addMonths, currentMonth } from "@/lib/month";
-import { monthTotals } from "@/lib/plan";
-import { CUOTA_OPTS, freeAfter, projectMonths, simulate, type ProjectedMonth } from "@/lib/projection";
+import { MONTH_FULL, MONTH_SHORT, addMonths } from "@/lib/month";
+import { CUOTA_OPTS, freeAfter, simulate, type ProjectedMonth } from "@/lib/projection";
 import { Bolsi } from "@/components/bolsi/Bolsi";
 import { useData } from "@/components/data/DataContext";
 import { useShell } from "@/components/shell/ShellContext";
 import { useSummary } from "@/components/home/useSummary";
+import { useProjection } from "./useProjection";
 import p from "./projection.module.css";
 
 const monthName = (ym: string) => MONTH_FULL[Number(ym.slice(5)) - 1];
@@ -18,11 +17,10 @@ const fullName = (ym: string) => `${monthName(ym)} ${ym.slice(0, 4)}`;
 /** Planificar › Proyección: "¿Me lo puedo permitir?" y lo que queda libre los próximos 12 meses. */
 export function ProjectionView() {
   const { user, openNewTxWith } = useShell();
-  const { transactions, bills, loans, installments, cards, budgetFor, toDisplay } = useData();
-  const { C, pendingFixed, reserve, income, toArs } = useSummary();
+  const { cards, toDisplay } = useData();
+  const { C, pendingFixed, reserve, income } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
-  const month = currentMonth();
 
   const [amountRaw, setAmountRaw] = useState("");
   const [desc, setDesc] = useState("");
@@ -33,25 +31,7 @@ export function ProjectionView() {
   const amount = Number(amountRaw) || 0;
   const surcharge = Math.max(0, Number.parseFloat(surchargeRaw.replace(",", ".")) || 0);
 
-  const { months, variableMonthly, billsM } = useMemo(() => {
-    const varIds = CATEGORIES.filter((c) => c.type === "out" && c.kind === "var").map((c) => c.id);
-    // Gasto variable promedio de los 3 meses anteriores con movimientos; sin historia, lo presupuestado.
-    const prev = [1, 2, 3].map((k) => monthTotals(transactions, addMonths(month, -k), toArs)).filter((t) => t.out > 0);
-    const variableMonthly = prev.length
-      ? prev.reduce((s, t) => s + varIds.reduce((a, id) => a + (t.byCat[id] ?? 0), 0), 0) / prev.length
-      : varIds.reduce((s, id) => s + budgetFor(month, id).amount, 0);
-    const billsMonthly = bills.reduce((s, b) => s + toArs(Number(b.amount), b.currency), 0);
-    const ms = projectMonths({
-      month,
-      freeNow: income - C.out - pendingFixed - reserve,
-      income,
-      billsMonthly,
-      variableMonthly,
-      loans: loans.map((l) => ({ name: l.name, installment: Number(l.installment), n: l.n, of: l.of, paidThisMonth: l.last_paid_month === month })),
-      installments: installments.map((q) => ({ name: q.name, amount: Number(q.amount), n: q.n, of: q.of })),
-    });
-    return { months: ms, variableMonthly, billsM: billsMonthly };
-  }, [transactions, bills, loans, installments, budgetFor, month, income, C.out, pendingFixed, reserve, toArs]);
+  const { months, variableMonthly, billsM } = useProjection();
 
   const r = simulate(months, income, { amount, cuotas, surcharge });
   const colOf = (v: number) => (v < 0 ? "var(--red)" : v < r.buffer ? "var(--amb)" : "var(--acc)");

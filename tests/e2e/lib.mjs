@@ -101,3 +101,9 @@ export async function login(ctx, user, { width = 1280, height = 900, waitFor = "
   if (waitFor) await page.waitForSelector(waitFor, { timeout: 20000 });
   return page;
 }
+
+/** Captura de pantalla si E2E_SHOTS apunta a una carpeta (para revisar el diseño a ojo). */
+export async function shot(page, name, opts = {}) {
+  if (!process.env.E2E_SHOTS) return;
+  await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png`, fullPage: true, ...opts });
+}
