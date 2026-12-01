@@ -1,6 +1,6 @@
 # Handoff: Albolsillo
 
-> **Novedades de esta versión:** ver `CAMBIOS.md`.
+> **Novedades de esta versión:** ver `CAMBIOS.md`. **Valores de diseño (tipografía, color, espaciado, radios, controles):** ver `SISTEMA_DE_DISENO.md`.
 
 App web para manejar las finanzas personales en Argentina: gastos e ingresos en pesos y dólares, tarjetas de crédito, gastos fijos, presupuesto, metas de ahorro, inversiones y gastos compartidos. Incluye IPC y dólar al día. Está pensada para desktop y mobile.
 
@@ -39,7 +39,7 @@ Encabezado: título de la vista (oculto en Inicio y por debajo de 980 px), selec
 Botón principal: **Nuevo movimiento** (atajo `N`). En mobile es el botón central de la barra inferior.
 
 ## Inicio
-Orden: aviso de gastos detectados → saldo del mes con el gráfico acumulado y la proyección → Mis tarjetas | Dólar hoy + Qué pagar → Recientes/Próximos | Distribución + Mis números. Detalle del gráfico, la fórmula de proyección, el estado del resumen y los duplicados en `CAMBIOS.md` › v9 → v11.
+Ver `CAMBIOS.md` › v15 → v16 para el número de fin de mes y v14 → v15 para el menú de 5 secciones. Orden anterior (v13): aviso de gastos detectados → saldo del mes con el gráfico acumulado y la proyección → Bolsi notó (avisos por reglas) → Mis tarjetas | Dólar hoy + Qué pagar → Recientes/Próximos | Distribución + Mis números. Detalle del gráfico, la fórmula de proyección, el estado del resumen y los duplicados en `CAMBIOS.md` › v9 → v11.
 
 ## Proyección
 Planificar › Proyección: simulador "¿Me lo puedo permitir?" (monto, cuotas, recargo), libre de los próximos 12 meses con y sin la compra, y detalle por mes. Ver `CAMBIOS.md` › 1.
@@ -240,7 +240,7 @@ La app tiene tema **oscuro** (predeterminado) y **claro**, aplicados con `data-t
 - **Espaciado**: gaps de 4, 6, 8, 10, 12, 14, 16, 20, 24 y 28 px. Padding de tarjeta: 18–24 px.
 
 ## Archivos
-- `prototipo/Albolsillo.dc.html` (v11): la app completa, con pantallas y estados.
+- `prototipo/Albolsillo.dc.html` (v16): la app completa, con pantallas y estados.
 - `prototipo/Albolsillo Mapa.dc.html`: mapa de pantallas.
 - `prototipo/Albolsillo Mails.dc.html`: vista previa de los 4 mails.
 - `prototipo/emails/*.html`: los mails listos para enviar.

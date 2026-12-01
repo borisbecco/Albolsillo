@@ -15,10 +15,10 @@
 <div style="padding:32px clamp(16px,4vw,48px) 64px;display:flex;flex-direction:column;gap:24px;max-width:1500px;margin:0 auto">
   <div style="display:flex;flex-direction:column;gap:4px">
     <span style="font-size:26px;font-weight:700;letter-spacing:-0.02em">Albolsillo · Mails</span>
-    <span style="color:#525A6B;font-size:14px">Cuatro mails transaccionales, listos para enviar. Abrí cada uno para ver el HTML.</span>
+    <span style="color:#525A6B;font-size:14px">Cinco mails transaccionales, listos para enviar. Abrí cada uno para ver el HTML.</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:24px">
-    <sc-for list="{{ mails }}" as="m" hint-placeholder-count="4">
+    <sc-for list="{{ mails }}" as="m" hint-placeholder-count="5">
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px">{{ m.name }}</span><span style="color:#525A6B;font-size:13px">Asunto: {{ m.subject }}</span></div>
@@ -38,7 +38,8 @@ class Component extends DCLogic {
       {name:'Invitación a Albolsillo',subject:'Lucía te invitó a dividir gastos en Albolsillo',file:'emails/invitacion.html',when:'Al invitar a un contacto desde Gastos compartidos.'},
       {name:'Recuperar contraseña',subject:'Cambiá tu contraseña de Albolsillo',file:'emails/recuperar-contrasena.html',when:'Al pedir el link en “¿Te la olvidaste?”. Vence en 30 minutos.'},
       {name:'Aviso de vencimiento',subject:'Tu Visa Galicia vence en 3 días',file:'emails/aviso-vencimiento.html',when:'Con avisos por mail en “Cada aviso”, según la anticipación elegida.'},
-      {name:'Resumen diario',subject:'Tu resumen de hoy · 20 nov',file:'emails/resumen-diario.html',when:'Con avisos por mail en “Resumen diario”, a las 8.'}
+      {name:'Resumen diario',subject:'Tu resumen de hoy · 20 nov',file:'emails/resumen-diario.html',when:'Con avisos por mail en “Resumen diario”, a las 8.'},
+      {name:'Resumen del mes',subject:'Así cerró noviembre: te quedaron $ 412.300',file:'emails/resumen-mensual.html',when:'El día 1 a las 9, para todos los usuarios con movimientos en el mes. Se desactiva en Configurar avisos.'}
     ]};
   }
 }
