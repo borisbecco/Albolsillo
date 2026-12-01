@@ -567,3 +567,78 @@
     gap: 8px;
   }
 }
+
+/* Qué podés hacer (v16) */
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--cardsh);
+}
+
+.tipsHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.tipsHead strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tipsHead span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tip > span:nth-child(2) {
+  flex: 1;
+}
+
+.tip .material-symbols-rounded {
+  color: var(--amb);
+  font-size: 18px;
+}
+
+.tipCta {
+  flex: none;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tipCta:hover {
+  border-color: var(--acc);
+}
+
+@media (max-width: 759px) {
+  .tip {
+    flex-wrap: wrap;
+  }
+  .tipCta {
+    margin-left: 30px;
+  }
+}

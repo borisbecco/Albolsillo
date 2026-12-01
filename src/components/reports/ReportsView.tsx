@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ApiClientError, download } from "@/lib/api-client";
 import { CATEGORY_BY_ID, catColor } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
 import { MONTH_FULL, currentMonth } from "@/lib/month";
-import { EMPTY } from "@/lib/nav";
+import { EMPTY, VIEWS } from "@/lib/nav";
 import { monthTotals } from "@/lib/plan";
 import { useData } from "@/components/data/DataContext";
 import { EmptyState } from "@/components/shell/EmptyState";
@@ -18,7 +19,7 @@ const pctS = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n * 100).toFixed(
 
 export function ReportsView() {
   const { month, months, setMonth, user, flash } = useShell();
-  const { transactions, bills, isBillPaid, ipc, rate, toDisplay } = useData();
+  const { transactions, bills, isBillPaid, ipc, rate, toDisplay, budgetFor } = useData();
   const [real, setReal] = useState(false);
   const cur = user.display_currency;
   const nowYm = currentMonth();
@@ -102,6 +103,50 @@ export function ReportsView() {
   const realCh = first.out ? last.out / (first.out * factor(first.ym)) - 1 : 0;
   const lastOfficial = [...ipc].pop();
 
+  // "Qué podés hacer": hasta 3 consejos que salen de los números del mes (v16).
+  const tips: { text: string; cta: string; href: string }[] = [];
+  const overs = Object.entries(sel.byCat)
+    .map(([id, v]) => ({ id, over: v - budgetFor(month, id).amount, limit: budgetFor(month, id).amount }))
+    .filter((x) => x.limit > 0 && x.over > 0)
+    .sort((a, b) => b.over - a.over);
+  if (overs[0])
+    tips.push({
+      text: `Te pasaste ${fmt(overs[0].over)} en ${CATEGORY_BY_ID[overs[0].id]?.name ?? overs[0].id}. Mirá en qué se fue y ajustá el gasto o el límite del mes que viene.`,
+      cta: "Ver gastos",
+      href: `${VIEWS.mov.href}?cat=${overs[0].id}`,
+    });
+  const topVar = Object.entries(sel.byCat)
+    .filter(([id]) => CATEGORY_BY_ID[id]?.kind === "var")
+    .sort((a, b) => b[1] - a[1])[0];
+  if (topVar && topVar[0] !== overs[0]?.id && topVar[1] > 0)
+    tips.push({
+      text: `${CATEGORY_BY_ID[topVar[0]].name} es tu mayor gasto variable: ${fmt(topVar[1])}. Bajarlo un 10% te deja ${fmt(topVar[1] * 0.1)} más por mes.`,
+      cta: "Ver gastos",
+      href: `${VIEWS.mov.href}?cat=${topVar[0]}`,
+    });
+  if (sel.inc > 0) {
+    const rate10 = (sel.inc - sel.out) / sel.inc;
+    tips.push(
+      rate10 < 0.1
+        ? {
+            text: `Estás ahorrando el ${Math.round(rate10 * 100)}% de lo que entra. Para llegar al 10% tendrías que gastar ${fmt(sel.inc * 0.1 - (sel.inc - sel.out))} menos.`,
+            cta: "Ajustar presupuesto",
+            href: VIEWS.budget.href,
+          }
+        : {
+            text: `Ahorrás el ${Math.round(rate10 * 100)}% de lo que entra (${fmt(sel.inc - sel.out)}). Pasalo a una meta para que no se diluya en otros gastos.`,
+            cta: "Ir a metas",
+            href: VIEWS.goals.href,
+          },
+    );
+  }
+  if (fixP > 0.55)
+    tips.push({
+      text: `Los gastos fijos son el ${Math.round(fixP * 100)}% de lo que gastás. Revisá suscripciones y servicios: es lo que más pesa todos los meses.`,
+      cta: "Ver gastos fijos",
+      href: VIEWS.debts.href,
+    });
+
   const exportPdf = async () => {
     try {
       await download(`/export/pdf?month=${month}&scope=all`, `albolsillo-${month}.pdf`);
@@ -127,6 +172,24 @@ export function ReportsView() {
           Exportar PDF
         </button>
       </div>
+
+      {tips.length > 0 && (
+        <section className={r.tips}>
+          <div className={r.tipsHead}>
+            <strong>Qué podés hacer</strong>
+            <span>Sale de tus números de {mName}</span>
+          </div>
+          {tips.slice(0, 3).map((t) => (
+            <div key={t.text} className={r.tip}>
+              <span className="material-symbols-rounded">lightbulb</span>
+              <span>{t.text}</span>
+              <Link href={t.href} className={r.tipCta}>
+                {t.cta}
+              </Link>
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className={r.three}>
         <section className={r.card}>
