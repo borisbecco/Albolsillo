@@ -56,3 +56,20 @@ test("recargo y meses que ya venían en rojo", () => {
   const pre = simulate(projectMonths({ ...base, freeNow: -1, income: 0 }), 0, { amount: 1000, cuotas: 1, surcharge: 0 });
   assert.equal(pre.verdict, "pre");
 });
+
+test("primera cuota el mes que viene: este mes no paga y la última cae un mes después", () => {
+  const ms = projectMonths(base);
+  const r0 = simulate(ms, base.income, { amount: 300000, cuotas: 3, surcharge: 0 });
+  const r1 = simulate(ms, base.income, { amount: 300000, cuotas: 3, surcharge: 0, offset: 1 });
+  assert.equal(freeAfter(ms[0], r1.cuota, 3, 1), ms[0].free);
+  assert.equal(freeAfter(ms[3], r1.cuota, 3, 1), ms[3].free - 100000);
+  assert.equal(freeAfter(ms[3], r0.cuota, 3, 0), ms[3].free);
+  assert.ok(r1.worst && r1.worst.k >= 1 && r1.worst.k <= 3);
+});
+
+test("separar metas resta lo mismo todos los meses", () => {
+  const sin = projectMonths(base);
+  const con = projectMonths({ ...base, goalsMonthly: 50000 });
+  assert.equal(con[0].free, sin[0].free - 50000);
+  assert.equal(con[5].free, sin[5].free - 50000);
+});

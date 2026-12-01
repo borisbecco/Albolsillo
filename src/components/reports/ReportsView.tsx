@@ -250,6 +250,12 @@ export function ReportsView() {
               </span>
             </div>
           </div>
+          {hist.filter((h) => h.inc > 0 || h.rawOut > 0).length < 2 && (
+            <div className={r.noHist}>
+              <strong>Todavía no hay meses anteriores para comparar</strong>
+              <span>Cuando termine {curName} vas a poder comparar tus ingresos y gastos mes a mes.</span>
+            </div>
+          )}
           <div className={r.bars}>
             {histK.map((h) => {
               const on = h.ym === month;

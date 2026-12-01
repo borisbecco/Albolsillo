@@ -3,13 +3,35 @@
 import { useState } from "react";
 import { formatMoney } from "@/lib/money";
 import { MONTH_FULL, MONTH_SHORT, addMonths } from "@/lib/month";
-import { CUOTA_OPTS, freeAfter, simulate, type ProjectedMonth } from "@/lib/projection";
+import { CUOTA_OPTS, freeAfter, paysCuota, simulate, type ProjectedMonth } from "@/lib/projection";
 import { Bolsi } from "@/components/bolsi/Bolsi";
 import { useData } from "@/components/data/DataContext";
 import { useShell } from "@/components/shell/ShellContext";
 import { useSummary } from "@/components/home/useSummary";
-import { useProjection } from "./useProjection";
+import { DEFAULT_ASSUMPTIONS, useProjection, type Assumptions, type Scenario } from "./useProjection";
 import p from "./projection.module.css";
+
+const AS_KEY = "ab-proj-assumptions";
+const OFF_KEY = "ab-proj-offset";
+const readJson = <T,>(k: string, fallback: T): T => {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? { ...fallback, ...JSON.parse(v) } : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writeJson = (k: string, v: unknown) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {}
+};
+const SCENARIOS: [Scenario, string, string][] = [
+  ["base", "Base", "Tus ingresos y gastos siguen como hasta ahora."],
+  ["opt", "Optimista", "Tus ingresos suben un 10% desde el mes que viene."],
+  ["pes", "Pesimista", "Tus ingresos bajan un 10% y el gasto variable sube un 10% desde el mes que viene."],
+];
+const digitsOnly = (v: string) => v.replace(/\D/g, "").slice(0, 12);
 
 const monthName = (ym: string) => MONTH_FULL[Number(ym.slice(5)) - 1];
 const fullName = (ym: string) => `${monthName(ym)} ${ym.slice(0, 4)}`;
@@ -31,9 +53,24 @@ export function ProjectionView() {
   const amount = Number(amountRaw) || 0;
   const surcharge = Math.max(0, Number.parseFloat(surchargeRaw.replace(",", ".")) || 0);
 
-  const { months, variableMonthly, billsM } = useProjection();
+  // Supuestos y mes de la primera cuota: se recuerdan en este dispositivo.
+  const [as, setAs] = useState<Assumptions>(() => readJson(AS_KEY, DEFAULT_ASSUMPTIONS));
+  const [offset, setOffsetState] = useState<number>(() => readJson(OFF_KEY, { v: 0 }).v);
+  const updateAs = (patch: Partial<Assumptions>) =>
+    setAs((prev) => {
+      const next = { ...prev, ...patch };
+      writeJson(AS_KEY, next);
+      return next;
+    });
+  const setOffset = (v: number) => {
+    setOffsetState(v);
+    writeJson(OFF_KEY, { v });
+  };
+  const custom = as.scenario !== "base" || as.income !== null || as.variable !== null || as.goals;
 
-  const r = simulate(months, income, { amount, cuotas, surcharge });
+  const { months, variableMonthly, variableAvg, incomeLater, billsM, goalsMonthly, goalsNeed, activeGoals } = useProjection(as);
+
+  const r = simulate(months, income, { amount, cuotas, surcharge, offset });
   const colOf = (v: number) => (v < 0 ? "var(--red)" : v < r.buffer ? "var(--amb)" : "var(--acc)");
 
   const worstName = r.worst ? fullName(r.worst.ym).toLowerCase() : "";
@@ -59,12 +96,14 @@ export function ProjectionView() {
   const tip = [preNote, tip0].filter(Boolean).join(" ");
 
   const freeNow = months[0].free;
-  const pct = freeNow > 0 ? Math.min(100, (r.cuota / freeNow) * 100) : 100;
-  const maxV = Math.max(1, ...months.map((m) => Math.max(m.free, freeAfter(m, r.cuota, cuotas))));
+  const cuotaNow = offset === 0 ? r.cuota : 0;
+  const pct = freeNow > 0 ? Math.min(100, (cuotaNow / freeNow) * 100) : cuotaNow ? 100 : 0;
+  const maxV = Math.max(1, ...months.map((m) => Math.max(m.free, freeAfter(m, r.cuota, cuotas, offset))));
+  const offNote = offset === 0 ? "La primera cuota cuenta en el mes de la compra." : `La primera cuota cae en ${fullName(addMonths(months[0].ym, offset)).toLowerCase()}.`;
   const PX = 150;
 
   const M: ProjectedMonth = months[Math.min(11, sel)];
-  const mq = r.has && M.k < cuotas ? r.cuota : 0;
+  const mq = r.has && paysCuota(M.k, cuotas, offset) ? r.cuota : 0;
   const rows: { label: string; value: number; acc?: boolean }[] =
     M.k === 0
       ? [
@@ -74,13 +113,14 @@ export function ProjectionView() {
           { label: "Reserva gastos variables", value: -reserve },
         ]
       : [
-          { label: "Ingresos estimados", value: income },
+          { label: "Ingresos estimados", value: incomeLater },
           { label: "Gastos fijos", value: -billsM },
           { label: "Préstamos", value: -M.loansA },
           { label: "Cuotas que ya tenés", value: -M.cuotasA },
-          { label: "Gasto variable (promedio 3 meses)", value: -variableMonthly },
+          { label: as.variable !== null ? "Gasto variable (tu supuesto)" : "Gasto variable (promedio 3 meses)", value: -variableMonthly },
         ];
-  if (mq) rows.push({ label: `Esta compra (cuota ${M.k + 1}/${cuotas})`, value: -mq, acc: true });
+  if (goalsMonthly) rows.push({ label: "Aportes a metas", value: -goalsMonthly });
+  if (mq) rows.push({ label: `Esta compra (cuota ${M.k - offset + 1}/${cuotas})`, value: -mq, acc: true });
   const selFree = M.free - mq;
 
   const load = () => {
@@ -141,6 +181,17 @@ export function ProjectionView() {
           </label>
         </div>
 
+        <div className={p.field}>
+          Primera cuota
+          <div className={p.seg} role="group" aria-label="Primera cuota">
+            {["Este mes", "El mes que viene", "En 2 meses"].map((l, i) => (
+              <button key={l} aria-pressed={offset === i} onClick={() => setOffset(i)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className={p.sep} />
         {/* Sin importe: solo el formulario y el mensaje de Bolsi (v16). */}
         {r.has && (
@@ -152,7 +203,7 @@ export function ProjectionView() {
           </div>
           <div>
             <span>Te queda libre este mes</span>
-            <strong style={{ color: r.has ? colOf(freeNow - r.cuota) : "var(--fg)" }}>{fmt(r.has ? freeNow - r.cuota : freeNow)}</strong>
+            <strong style={{ color: colOf(freeNow - cuotaNow) }}>{fmt(freeNow - cuotaNow)}</strong>
           </div>
           <div>
             <span>{r.has && r.worst ? `Mes más ajustado · ${worstName}` : "Mes más ajustado"}</span>
@@ -165,7 +216,7 @@ export function ProjectionView() {
             <strong>{r.has ? `${(Math.round(pct * 10) / 10).toLocaleString("es-AR")}%` : "0%"}</strong>
           </div>
           <div className={p.meterTrack}>
-            <div style={{ width: `${r.has ? pct : 0}%`, background: r.has ? colOf(freeNow - r.cuota) : "var(--acc)" }} />
+            <div style={{ width: `${pct}%`, background: colOf(freeNow - cuotaNow) }} />
           </div>
         </div>
         </>
@@ -181,7 +232,7 @@ export function ProjectionView() {
         </div>
         {r.has && (
         <span className={p.foot}>
-          Total {fmt(r.total)}. {surcharge > 0 ? `Con el recargo pagás ${fmt(r.total - amount)} más que de contado.` : "Sin recargo."} La primera cuota cuenta en el mes de la compra.
+          Total {fmt(r.total)}. {surcharge > 0 ? `Con el recargo pagás ${fmt(r.total - amount)} más que de contado.` : "Sin recargo."} {offNote}
         </span>
         )}
         {r.has && cards.length > 0 && (
@@ -213,12 +264,12 @@ export function ProjectionView() {
           </div>
           <div className={p.bars}>
             {months.map((m) => {
-              const a = r.has ? freeAfter(m, r.cuota, cuotas) : m.free;
+              const a = r.has ? freeAfter(m, r.cuota, cuotas, offset) : m.free;
               const on = m.k === sel;
               return (
                 <button key={m.ym} className={p.bar} aria-pressed={on} title={`${fullName(m.ym)} · libre ${fmt(a)}`} onClick={() => setSel(m.k)}>
                   <div className={p.barTop} style={{ height: PX }}>
-                    <div className={p.ghost} style={{ height: (Math.max(0, m.free) / maxV) * PX, opacity: r.has && m.k < cuotas ? 1 : 0 }} />
+                    <div className={p.ghost} style={{ height: (Math.max(0, m.free) / maxV) * PX, opacity: r.has && paysCuota(m.k, cuotas, offset) ? 1 : 0 }} />
                     <div className={p.pos} style={{ height: (Math.max(0, a) / maxV) * PX, background: colOf(a) }} />
                   </div>
                   <div className={p.axis} />
@@ -263,8 +314,62 @@ export function ProjectionView() {
           <span className={p.note}>
             {M.k === 0
               ? "Este mes usamos lo que ya pasó: ingresos y gastos reales, más lo que falta pagar."
-              : "Estimado con tus ingresos de este mes, tus gastos fijos, las cuotas que siguen y tu gasto variable promedio de los últimos 3 meses."}
+              : `Estimado con ${as.income !== null ? "el ingreso que pusiste" : "tus ingresos de este mes"}, tus gastos fijos, las cuotas que siguen y ${as.variable !== null ? "el gasto variable que pusiste" : "tu gasto variable promedio de los últimos 3 meses"}${as.scenario === "opt" ? " · escenario optimista" : as.scenario === "pes" ? " · escenario pesimista" : ""}.`}
           </span>
+        </section>
+
+        <section className={p.panel}>
+          <div className={p.asHead}>
+            <span>
+              <strong className={p.selTitle}>Supuestos</strong>
+              <span className={p.sub}>Cambialos y la proyección se recalcula.</span>
+            </span>
+            {custom && (
+              <button className={p.reset} onClick={() => updateAs(DEFAULT_ASSUMPTIONS)}>
+                Restablecer
+              </button>
+            )}
+          </div>
+          <div className={p.field}>
+            Escenario
+            <div className={p.seg} role="group" aria-label="Escenario">
+              {SCENARIOS.map(([id, label]) => (
+                <button key={id} aria-pressed={as.scenario === id} onClick={() => updateAs({ scenario: id })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <small className={p.asNote}>{SCENARIOS.find((x) => x[0] === as.scenario)?.[2]}</small>
+          </div>
+          <div className={p.row}>
+            <label className={p.field}>
+              Ingreso por mes ($)
+              <input
+                className={p.input}
+                inputMode="numeric"
+                placeholder={Math.round(income).toLocaleString("es-AR")}
+                value={as.income !== null ? as.income.toLocaleString("es-AR") : ""}
+                onChange={(e) => updateAs({ income: digitsOnly(e.target.value) ? Number(digitsOnly(e.target.value)) : null })}
+              />
+            </label>
+            <label className={p.field}>
+              Gasto variable por mes ($)
+              <input
+                className={p.input}
+                inputMode="numeric"
+                placeholder={Math.round(variableAvg).toLocaleString("es-AR")}
+                value={as.variable !== null ? as.variable.toLocaleString("es-AR") : ""}
+                onChange={(e) => updateAs({ variable: digitsOnly(e.target.value) ? Number(digitsOnly(e.target.value)) : null })}
+              />
+            </label>
+          </div>
+          <button className={p.switchRow} role="switch" aria-checked={as.goals} onClick={() => updateAs({ goals: !as.goals })} disabled={!activeGoals}>
+            <span>
+              <strong>Separar los aportes a metas</strong>
+              <small>{activeGoals ? `Restamos ${fmt(goalsNeed)} por mes para llegar a tus metas a tiempo.` : "No tenés metas activas."}</small>
+            </span>
+            <span className={p.switch} data-on={as.goals || undefined} aria-hidden />
+          </button>
         </section>
       </div>
     </div>

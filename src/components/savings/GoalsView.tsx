@@ -9,6 +9,9 @@ import type { GoalDto } from "@/lib/savings";
 import { useData } from "@/components/data/DataContext";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { useShell } from "@/components/shell/ShellContext";
+import Link from "next/link";
+import { VIEWS } from "@/lib/nav";
+import { useProjection } from "@/components/projection/useProjection";
 import s from "./savings.module.css";
 
 const ICONS = ["savings", "flight", "laptop_mac", "home", "directions_car", "school", "shield", "celebration"];
@@ -26,6 +29,7 @@ function monthsLeft(due: string | null) {
 export function GoalsView() {
   const { user, forced } = useShell();
   const { goals, toDisplay } = useData();
+  const { freeAvg, goalsNeed } = useProjection();
 
   if (!goals.length && !forced.goals) return <EmptyState copy={EMPTY.goals!} />;
 
@@ -54,6 +58,15 @@ export function GoalsView() {
             <strong style={{ color: "var(--acc)" }}>{formatMoney(sumOf((r) => r.need), cur)}</strong>
           </div>
         </div>
+      )}
+      {goalsNeed > 0 && (
+        <Link href={VIEWS.proj.href} className={s.fit} data-ok={goalsNeed <= freeAvg || undefined}>
+          <span className="material-symbols-rounded">{goalsNeed <= freeAvg ? "check_circle" : "info"}</span>
+          {goalsNeed <= freeAvg
+            ? `Según tu proyección te quedan ~${formatMoney(toDisplay(freeAvg, "ARS"), cur)} libres por mes: alcanza para todas tus metas.`
+            : `Tus metas piden ${formatMoney(toDisplay(goalsNeed, "ARS"), cur)} por mes y la proyección te deja ~${formatMoney(toDisplay(Math.max(0, freeAvg), "ARS"), cur)} libres. Pensá en mover alguna fecha.`}
+          <span className="material-symbols-rounded">arrow_forward</span>
+        </Link>
       )}
       <div className={s.goals}>
         {rows.map((r, i) => (

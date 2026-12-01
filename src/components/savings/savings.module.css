@@ -715,3 +715,35 @@ select.input {
   color: var(--mut);
   font-size: 12px;
 }
+
+/* Metas: cuánto alcanza según la proyección */
+.fit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in oklch, var(--amb) 12%, var(--panel));
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fit[data-ok] {
+  background: color-mix(in oklch, var(--pos) 10%, var(--panel));
+}
+
+.fit .material-symbols-rounded {
+  flex: none;
+  font-size: 18px;
+  color: var(--amb);
+}
+
+.fit[data-ok] .material-symbols-rounded:first-child {
+  color: var(--pos);
+}
+
+.fit .material-symbols-rounded:last-child {
+  margin-left: auto;
+  color: var(--mut);
+}

@@ -68,6 +68,17 @@ run("Inicio y Proyección", async ({ check, ctx }) => {
   await page.locator("[class*=bars] > button").nth(2).click();
   t = await main();
   check("detalle de un mes futuro", t.includes("Ingresos estimados") && t.includes("Esta compra (cuota 3/6)"));
+  // Primera cuota el mes que viene: el mismo mes muestra la cuota 2/6
+  await page.locator("[role=group][aria-label='Primera cuota'] button:has-text('El mes que viene')").click();
+  await page.locator("[class*=bars] > button").nth(2).click();
+  t = await main();
+  check("primera cuota el mes que viene", t.includes("Esta compra (cuota 2/6)") && t.includes("La primera cuota cae en"));
+  // Supuestos: escenario pesimista
+  await page.locator("[role=group][aria-label=Escenario] button:has-text('Pesimista')").click();
+  t = await main();
+  check("supuestos: escenario pesimista", t.includes("escenario pesimista") && t.includes("Restablecer"));
+  await page.click("button:has-text('Restablecer')");
+  await page.locator("[role=group][aria-label='Primera cuota'] button:has-text('Este mes')").click();
   await page.click("button:has-text('La hice: cargar la compra')");
   const dlg = page.locator("[role=dialog]").last();
   await dlg.waitFor();
