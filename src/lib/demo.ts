@@ -17,8 +17,8 @@ export function demoData(today: string) {
   const dueLater = Math.min(lastDay, d + 12);
 
   const accounts: AccountDto[] = [
-    { id: "demo-acc-1", name: "Galicia", kind: "banco", currency: "ARS", balance: "854300.00" },
-    { id: "demo-acc-2", name: "Mercado Pago", kind: "billetera", currency: "ARS", balance: "126500.00" },
+    { id: "demo-acc-1", name: "Galicia", kind: "banco", currency: "ARS", balance: "854300.00", reconciled_at: null },
+    { id: "demo-acc-2", name: "Mercado Pago", kind: "billetera", currency: "ARS", balance: "126500.00", reconciled_at: null },
   ];
 
   const card = (id: string, name: string, bank: CardDto["bank"], network: CardDto["network"], balance: number, min: number, due: number, tna: number): CardDto => ({

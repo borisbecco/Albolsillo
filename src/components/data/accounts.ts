@@ -25,7 +25,7 @@ export function useAccountActions(core: Core, setAccounts: Dispatch<SetStateActi
   );
 
   const updateAccount = useCallback(
-    async (id: string, a: Partial<Omit<AccountDraft, "currency">>) => {
+    async (id: string, a: Partial<Omit<AccountDraft, "currency">> & { reconcile?: boolean }) => {
       try {
         const res = await api<{ account: AccountDto }>(`/accounts/${id}`, { method: "PATCH", body: JSON.stringify(a) });
         setAccounts((list) => list.map((x) => (x.id === id ? res.account : x)));

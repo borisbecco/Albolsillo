@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { formatMoney, maskAmountEvent, parseAmount, toDecimal, toInput, type Currency } from "@/lib/money";
-import { MONTH_FULL } from "@/lib/month";
+import { MONTH_FULL, MONTH_SHORT } from "@/lib/month";
 import { EMPTY } from "@/lib/nav";
 import type { AccountDto } from "@/lib/dto";
 import { useData } from "@/components/data/DataContext";
@@ -75,7 +75,8 @@ export function AccountsView() {
           const share = totalArs > 0 ? Math.round((ars(bal, acc.currency) / totalArs) * 100) : 0;
           const f = flows.get(acc.id) ?? { in: 0, out: 0 };
           return (
-            <button key={acc.id} className={`${a.card} ${a.account}`} onClick={() => setOpenId(acc.id)}>
+            <div key={acc.id} className={`${a.card} ${a.accountBox}`}>
+            <button className={a.account} onClick={() => setOpenId(acc.id)}>
               <div className={a.accHead}>
                 <Logo
                   domain={acc.kind === "efectivo" ? null : entityDomain(acc.name)}
@@ -107,6 +108,8 @@ export function AccountsView() {
                 </span>
               </div>
             </button>
+            <Reconcile account={acc} />
+            </div>
           );
         })}
         {!accountFormOpen && (
@@ -338,5 +341,72 @@ function TransferForm({ accounts }: { accounts: AccountDto[] }) {
       </div>
       {cross && rate && <span className={a.rateHint}>Sugerido con el dólar a {formatMoney(rate, "ARS")}. Podés corregirlo.</span>}
     </form>
+  );
+}
+
+/** Saldo negativo y "Conciliar saldo": ajusta el saldo al real sin contarlo como gasto ni ingreso (v16). */
+function Reconcile({ account }: { account: AccountDto }) {
+  const { flash } = useShell();
+  const { updateAccount } = useData();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const bal = Number(account.balance);
+  const real = parseAmount(text);
+  const diff = real - bal;
+  const at = account.reconciled_at ? new Date(account.reconciled_at) : null;
+  const atLabel = at ? `${at.getDate()} ${MONTH_SHORT[at.getMonth()]}` : "";
+
+  const save = async () => {
+    if (!text.trim()) return flash("Escribí el saldo real", "alerta");
+    const ok = await updateAccount(account.id, { balance: toDecimal(real), reconcile: true });
+    if (!ok) return;
+    flash(Math.abs(diff) < 1 ? "Saldo conciliado" : `Ajustamos ${formatMoney(diff, account.currency, { sign: true })} en ${account.name}`);
+    setOpen(false);
+    setText("");
+  };
+
+  return (
+    <div className={a.recon}>
+      {bal < 0 && (
+        <div className={a.negative}>
+          <span className="material-symbols-rounded">error</span>
+          Saldo negativo: puede ser un descubierto o un ingreso sin cargar. Si no coincide con tu cuenta, conciliá el saldo.
+        </div>
+      )}
+      <div className={a.reconLine}>
+        <span className={a.reconStatus} style={{ visibility: at ? "visible" : "hidden" }}>
+          <span className="material-symbols-rounded">verified</span>Conciliado el {atLabel}
+        </span>
+        <button className={a.reconLink} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          Conciliar saldo
+        </button>
+      </div>
+      {open && (
+        <div className={a.reconPanel}>
+          <label className={a.reconField}>
+            <span>Saldo real que te muestra {account.name}</span>
+            <span className={a.reconInput}>
+              <input
+                autoFocus
+                aria-label="Saldo real"
+                inputMode="decimal"
+                placeholder={toInput(bal)}
+                value={text}
+                onChange={(e) => setText(maskAmountEvent(e))}
+                onKeyDown={(e) => e.key === "Enter" && void save()}
+              />
+              <button onClick={() => void save()}>Ajustar</button>
+            </span>
+          </label>
+          <span className={a.reconHelp}>
+            {!text.trim()
+              ? "Mirá el saldo en tu banco o billetera y escribilo acá. Ajustamos la diferencia sin contarla como gasto ni ingreso."
+              : Math.abs(diff) < 1
+                ? "Coincide con lo que tenés registrado."
+                : `Diferencia: ${formatMoney(diff, account.currency, { sign: true })}. La ajustamos sin contarla como gasto ni ingreso.`}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }

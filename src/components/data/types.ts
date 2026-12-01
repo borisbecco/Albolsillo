@@ -205,7 +205,7 @@ export type Data = {
   retryFailed: () => void;
   dismissFailed: () => void;
   createAccount: (a: AccountDraft) => Promise<AccountDto | null>;
-  updateAccount: (id: string, a: Partial<Omit<AccountDraft, "currency">>) => Promise<boolean>;
+  updateAccount: (id: string, a: Partial<Omit<AccountDraft, "currency">> & { reconcile?: boolean }) => Promise<boolean>;
   deleteAccount: (id: string) => Promise<boolean>;
   transfer: (t: TransferDraft) => Promise<boolean>;
 };

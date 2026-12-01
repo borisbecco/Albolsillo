@@ -59,20 +59,142 @@
   gap: 14px;
 }
 
+.accountBox {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.accountBox:has(.account:hover) {
+  border-color: var(--acc);
+}
+
 .account {
-  padding: 18px;
+  padding: 20px 20px 12px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   text-align: left;
   color: inherit;
   font: inherit;
-  transition: border-color 0.2s;
 }
 
-.account:hover {
+/* Conciliar saldo */
+.recon {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px 16px;
+}
+
+.negative {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--red) 10%, var(--panel));
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.negative .material-symbols-rounded {
+  color: var(--red);
+  font-size: 16px;
+}
+
+.reconLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reconStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.reconStatus .material-symbols-rounded {
+  color: var(--pos);
+  font-size: 16px;
+}
+
+.reconLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reconPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--elev);
+}
+
+.reconField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.reconInput {
+  display: flex;
+  gap: 8px;
+}
+
+.reconInput input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.reconInput input:focus {
+  outline: none;
   border-color: var(--acc);
+}
+
+.reconInput button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--onacc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reconHelp {
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .accHead {

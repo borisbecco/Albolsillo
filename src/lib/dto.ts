@@ -30,7 +30,7 @@ export function txDto(t: Transaction) {
 }
 
 export function accountDto(a: Account) {
-  return { id: a.id, name: a.name, kind: a.kind, currency: a.currency, balance: a.balance.toFixed(2) };
+  return { id: a.id, name: a.name, kind: a.kind, currency: a.currency, balance: a.balance.toFixed(2), reconciled_at: a.reconciledAt?.toISOString() ?? null };
 }
 
 export function cardDto(c: Card) {

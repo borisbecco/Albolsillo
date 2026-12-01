@@ -260,6 +260,8 @@ model Account {
   kind      AccountKind
   currency  Currency
   balance   Decimal     @default(0) @db.Decimal(14, 2)
+  /// Última vez que se ajustó el saldo al real (Conciliar saldo).
+  reconciledAt DateTime? @map("reconciled_at") @db.Timestamptz
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt DateTime?   @map("deleted_at") @db.Timestamptz
