@@ -31,7 +31,7 @@
 
 .headTitle {
   font-weight: 700;
-  font-size: 18px;
+  font-size: 16px;
   flex: 1;
 }
 
@@ -66,7 +66,7 @@
   place-items: center;
   background: color-mix(in oklch, var(--acc) 22%, var(--panel));
   border: 1px solid var(--line2);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   flex: none;
   box-shadow: 0 10px 30px -12px var(--acc);
@@ -85,7 +85,7 @@
 
 .whoEmail {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -103,7 +103,7 @@
 
 .sectionTitle {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .field {
@@ -158,7 +158,7 @@
   background: transparent;
   color: var(--mut);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -203,7 +203,7 @@
 }
 
 .linkText small {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -240,7 +240,7 @@
   border: 1px solid var(--line2);
   background: var(--elev);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -259,7 +259,7 @@
 }
 
 .rowBtn span:first-child {
-  font-size: 19px;
+  font-size: 20px;
   color: var(--mut);
 }
 
@@ -276,7 +276,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--elev);
 }
 
@@ -299,7 +299,7 @@
 
 .meter > div span {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--line2);
 }
 
@@ -321,7 +321,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -339,7 +339,7 @@
 }
 
 .danger span {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
   text-wrap: pretty;
 }
@@ -352,7 +352,7 @@
   border: 1px solid color-mix(in oklch, var(--red) 45%, transparent);
   background: transparent;
   color: var(--red);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -400,7 +400,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -409,7 +409,7 @@
 }
 
 .invSend span {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .invSend:disabled {
@@ -437,7 +437,7 @@
   display: grid;
   place-items: center;
   background: var(--sel);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   flex: none;
 }
@@ -447,7 +447,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .invText > span {
@@ -457,7 +457,7 @@
 }
 
 .invText small {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
   font-family: var(--font-mono, ui-monospace, monospace);
 }
@@ -498,7 +498,7 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 

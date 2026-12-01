@@ -9,7 +9,7 @@
 .calendar,
 .side {
   border: 1px solid var(--line2);
-  border-radius: 22px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--panel);
   backdrop-filter: blur(20px);
@@ -29,7 +29,7 @@
 
 .head div {
   padding: 8px 10px;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
 }
 
@@ -116,8 +116,8 @@
 }
 
 .more {
-  font-size: 10px;
-  color: var(--dim);
+  font-size: 11px;
+  color: var(--mut);
 }
 
 .sideTitle {
@@ -185,7 +185,7 @@
 }
 
 .pay span {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .pay[aria-pressed="true"] {

@@ -22,7 +22,7 @@
 }
 
 .kpi {
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 14px 18px;
   display: flex;
   flex-direction: column;
@@ -36,7 +36,7 @@
 }
 
 .kpi strong {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -47,7 +47,7 @@
 
 .kpi small {
   font-size: 12px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .cols {
@@ -86,7 +86,7 @@
 }
 
 .note {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .person {
@@ -131,7 +131,7 @@
 .personName em {
   flex: none;
   font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--r-pill);
@@ -228,7 +228,7 @@ select.input {
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -238,7 +238,7 @@ select.input {
 }
 
 .primary span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .primary:hover:not(:disabled) {
@@ -272,12 +272,12 @@ select.input {
   border: 1px solid var(--line2);
   background: var(--elev);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .chip span {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--dim);
 }
 
@@ -335,7 +335,7 @@ select.input {
 
 .rowMain small,
 .rowAmount small {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -363,7 +363,7 @@ select.input {
   background: transparent;
   color: var(--dim);
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   flex: none;
 }
 

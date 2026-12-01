@@ -200,7 +200,7 @@ export function PayList() {
               <TxIcon categoryId={o.categoryId ?? "otros"} domain={o.kind === "bill" ? merchantDomain(o.name) : null} />
             )}
             <span className={h.itemName}>{o.kind === "loan" ? o.name.replace(/Préstamo personal/i, "Préstamo") : o.name}</span>
-            <span className={h.itemDate} style={{ color: due.color }}>
+            <span className={`${h.itemDate} ${h.itemDue}`} style={{ color: due.color }}>
               {due.label}
             </span>
             <span className={h.itemAmount}>{o.currency === "ARS" ? fmt(o.amount) : formatMoney(o.amount, o.currency)}</span>

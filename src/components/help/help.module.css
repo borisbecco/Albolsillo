@@ -40,7 +40,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 18px;
+  border-radius: 16px;
   border: 1px solid color-mix(in oklch, var(--acc) 45%, var(--line2));
   background: color-mix(in oklch, var(--acc) 10%, var(--panel));
 }
@@ -58,7 +58,7 @@
 }
 
 .tourText strong {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .tourText span {
@@ -74,7 +74,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   flex: none;
 }
@@ -93,7 +93,7 @@
 }
 
 .topicHead > span:first-child {
-  font-size: 18px;
+  font-size: 16px;
   color: var(--acc);
 }
 
@@ -149,7 +149,7 @@
   margin: 0;
   padding: 0 14px 14px;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -175,7 +175,7 @@
 
 .tourSpot {
   position: fixed;
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow:
     0 0 0 2px var(--acc),
     0 0 0 200vmax rgba(5, 7, 12, 0.66);
@@ -193,7 +193,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 22px;
+  border-radius: 24px;
   background: color-mix(in oklch, var(--bg) 88%, var(--fg) 5%);
   border: 1px solid var(--line2);
   box-shadow: var(--shadow);
@@ -251,7 +251,7 @@
 
 .dots span {
   height: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   transition: width 0.2s;
 }
 
@@ -261,7 +261,7 @@
   border: 0;
   background: transparent;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -272,7 +272,7 @@
   border: 1px solid var(--line2);
   background: transparent;
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -284,7 +284,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -295,7 +295,7 @@
   border-radius: 999px;
   background: color-mix(in oklch, var(--amb) 18%, transparent);
   color: var(--amb);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: none;

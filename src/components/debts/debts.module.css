@@ -31,7 +31,7 @@
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
 }
 
 .pillBtn span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .cards {
@@ -56,7 +56,7 @@
 
 .cardBox {
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--panel);
   backdrop-filter: blur(20px);
@@ -88,7 +88,7 @@
 
 .tile {
   background: var(--elev);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 10px 12px;
   font-variant-numeric: tabular-nums;
   min-width: 0;
@@ -96,7 +96,7 @@
 
 .tile span {
   display: block;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
 }
 
@@ -110,7 +110,7 @@
 
 .addCard {
   min-height: 240px;
-  border-radius: 22px;
+  border-radius: 24px;
   border: 1.5px dashed color-mix(in oklch, var(--acc) 45%, var(--line2));
   background: color-mix(in oklch, var(--acc) 4%, transparent);
   color: var(--fg);
@@ -196,7 +196,7 @@
 }
 
 .rowSub {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -262,7 +262,7 @@
   padding: 12px 18px;
   border-top: 1px solid var(--line);
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   flex-wrap: wrap;
 }
 
@@ -326,7 +326,7 @@ select.input {
 .sheetTitle {
   position: relative;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .check {
@@ -381,7 +381,7 @@ select.input {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .cuotaBar {
@@ -393,7 +393,7 @@ select.input {
 .cuotaBar > div {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--elev);
   overflow: hidden;
 }
@@ -404,7 +404,7 @@ select.input {
 }
 
 .cuotaBar span {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -413,7 +413,7 @@ select.input {
   flex: 1;
   display: block;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--elev);
   overflow: hidden;
 }
@@ -427,7 +427,7 @@ select.input {
 .hint {
   margin: 4px 0 0;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* ─── Pagar (cuota de préstamo / pago de tarjeta) ─── */
@@ -439,7 +439,7 @@ select.input {
 
 .payHead span {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .payAmount {
@@ -459,7 +459,7 @@ select.input {
 
 .payAmount > span {
   color: var(--mut);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .payAmount input {
@@ -468,7 +468,7 @@ select.input {
   border: 0;
   background: transparent;
   color: var(--fg);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   outline: none;
 }
@@ -478,7 +478,7 @@ select.input {
   flex-direction: column;
   gap: 8px;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .payAccs {
@@ -494,7 +494,7 @@ select.input {
   border: 1px solid var(--line2);
   background: var(--elev);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -523,7 +523,7 @@ select.input {
   background: transparent;
   color: var(--mut);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -543,7 +543,7 @@ select.input {
   flex: 1 1 0;
   min-width: 100px;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--line2);
   background: var(--elev);
   color: var(--fg);
@@ -619,7 +619,7 @@ select.input {
 
 .loanBal span {
   display: block;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -648,7 +648,7 @@ select.input {
   border: 0;
   background: var(--acc);
   color: var(--onacc);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -687,7 +687,7 @@ select.input {
 }
 
 .emptyLoans > span:first-child {
-  font-size: 30px;
+  font-size: 28px;
   color: var(--dim);
 }
 
@@ -702,7 +702,7 @@ select.input {
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--elev);
   min-width: 0;
 }
@@ -754,7 +754,7 @@ select.input {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--elev);
   color: var(--mut);
   font-size: 12px;
@@ -763,7 +763,7 @@ select.input {
 }
 
 .cardNote > span:first-child {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--acc);
 }
 
@@ -858,7 +858,7 @@ button.face {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .comboItem {
@@ -869,7 +869,7 @@ button.face {
   min-height: 40px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   color: var(--fg);
   font-size: 14px;
@@ -894,7 +894,7 @@ button.face {
 .comboNone {
   display: block;
   padding: 10px 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mut);
 }
 

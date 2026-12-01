@@ -56,7 +56,7 @@
 .sideIcon {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   font-size: 21px;
@@ -86,12 +86,12 @@
 .sideTool {
   width: 40px;
   height: 40px;
-  border-radius: 11px;
+  border-radius: 12px;
   border: 0;
   background: transparent;
   color: var(--mut);
   cursor: pointer;
-  font-size: 21px;
+  font-size: 20px;
 }
 
 .sideTool:hover {
@@ -108,7 +108,7 @@
   background: color-mix(in oklch, var(--acc) 22%, var(--panel));
   color: var(--fg);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   flex: none;
@@ -163,7 +163,7 @@
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 17px;
+  font-size: 16px;
   background-image: linear-gradient(160deg, color-mix(in oklch, var(--acc) 35%, var(--panel)), var(--panel));
   background-color: var(--bg);
 }
@@ -181,7 +181,7 @@
 
 .greetName {
   font-weight: 700;
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 
@@ -196,7 +196,7 @@
 
 .title {
   font-weight: 700;
-  font-size: 26px;
+  font-size: 24px;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -292,7 +292,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .roundBtn:hover {
@@ -306,11 +306,11 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--red);
   color: #fff;
   font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -364,7 +364,7 @@
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.2s, color 0.2s;
@@ -429,7 +429,7 @@
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-top: 1px solid var(--line2);
-  border-radius: 26px 26px 0 0;
+  border-radius: 24px 24px 0 0;
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 15;
 }
@@ -495,7 +495,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 18px 8px 10px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--elev);
   border: 1px solid var(--line2);
   box-shadow: var(--shadow);
@@ -531,8 +531,8 @@
   .toast .toastAction {
     margin-left: 10px;
     padding: 9px 16px;
-    border-radius: 14px;
-    font-size: 15px;
+    border-radius: 12px;
+    font-size: 14px;
   }
 }
 
@@ -570,7 +570,7 @@
     gap: 8px;
   }
   .title {
-    font-size: 18px;
+    font-size: 16px;
   }
   .toast {
     bottom: calc(88px + env(safe-area-inset-bottom));
@@ -615,7 +615,7 @@
 }
 
 .sideInd {
-  border-radius: 11px;
+  border-radius: 12px;
   box-shadow: 0 8px 22px -8px var(--acc);
 }
 

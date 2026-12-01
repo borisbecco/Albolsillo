@@ -52,8 +52,8 @@
 :root {
   /* Radios */
   --r-card: 24px;
-  --r-inner: 20px;
-  --r-control: 14px;
+  --r-inner: 16px;
+  --r-control: 12px;
   --r-select: 8px;
   --r-pill: 999px;
   /* Layout */

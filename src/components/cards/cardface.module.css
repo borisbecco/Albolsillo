@@ -1,7 +1,7 @@
 .card {
   position: relative;
   aspect-ratio: 1.586;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   color: #fff;
   padding: 20px 22px;
@@ -36,15 +36,15 @@
 }
 
 .visa {
-  font-weight: 800;
+  font-weight: 700;
   font-style: italic;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: 0.01em;
 }
 
 .amex {
-  font-weight: 800;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 14px;
   letter-spacing: 0.06em;
 }
 
@@ -78,7 +78,7 @@
 
 .balance {
   position: relative;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -93,7 +93,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.92;
 }
 
@@ -115,7 +115,7 @@
 .usd {
   position: relative;
   margin-top: -2px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   opacity: 0.85;
 }

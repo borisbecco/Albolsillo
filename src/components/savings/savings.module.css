@@ -22,7 +22,7 @@
 }
 
 .kpi {
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
@@ -36,7 +36,7 @@
 }
 
 .kpi strong {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -46,7 +46,7 @@
 }
 
 .kpi small {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -61,7 +61,7 @@
 .goal {
   position: relative;
   border: 1px solid var(--line2);
-  border-radius: 26px;
+  border-radius: 24px;
   backdrop-filter: blur(20px);
   padding: 20px;
   display: flex;
@@ -82,7 +82,7 @@
   background: transparent;
   color: var(--dim);
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .goalDel:hover,
@@ -142,11 +142,11 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 34px;
+  font-size: 40px;
 }
 
 .goalCenter strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -160,7 +160,7 @@
 
 .goalName strong {
   font-weight: 700;
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 
@@ -186,7 +186,7 @@
 
 .goalAmounts span {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .goalAdd {
@@ -243,7 +243,7 @@
 
 .newGoal {
   border: 1.5px dashed var(--line2);
-  border-radius: 26px;
+  border-radius: 24px;
   padding: 20px;
   justify-content: center;
   display: flex;
@@ -256,11 +256,11 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .newGoalTitle span {
-  font-size: 22px;
+  font-size: 20px;
   color: var(--acc);
 }
 
@@ -354,7 +354,7 @@ select.input {
 .panelHead span,
 .note {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   text-wrap: pretty;
 }
 
@@ -419,7 +419,7 @@ select.input {
 }
 
 .simOut strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -435,7 +435,7 @@ select.input {
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -445,7 +445,7 @@ select.input {
 }
 
 .primary span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .primary:hover:not(:disabled) {
@@ -494,14 +494,14 @@ select.input {
 }
 
 .invHead > div span {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
 .invIcon {
   width: 42px;
   height: 42px;
-  border-radius: 14px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   font-size: 22px;
@@ -517,7 +517,7 @@ select.input {
 }
 
 .invValue strong {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -526,13 +526,13 @@ select.input {
 
 .invValue span {
   color: var(--pos);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .invBar {
   height: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--elev);
   overflow: hidden;
 }
@@ -540,7 +540,7 @@ select.input {
 .invBar div {
   height: 100%;
   background: linear-gradient(90deg, var(--deep), var(--acc2));
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow: 0 0 10px -2px var(--acc);
 }
 
@@ -605,7 +605,7 @@ select.input {
   border-radius: 50%;
   background: transparent;
   color: var(--dim);
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
 }
 

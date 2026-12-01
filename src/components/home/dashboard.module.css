@@ -58,7 +58,7 @@
 
 .mutedText {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* ─── Hero ─── */
@@ -125,7 +125,7 @@
 
 .heroLabel {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .heroStats {
@@ -309,7 +309,7 @@
   width: 6px;
   height: 6px;
   padding: 0;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 0;
   background: var(--line2);
   cursor: pointer;
@@ -356,7 +356,7 @@
 .noCards {
   margin-top: 10px;
   min-height: 160px;
-  border-radius: 22px;
+  border-radius: 24px;
   border: 1.5px dashed var(--line2);
   background: transparent;
   color: var(--mut);
@@ -385,7 +385,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
 }
 
@@ -448,7 +448,7 @@
 }
 
 .fxItem strong {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -457,7 +457,7 @@
 
 .fxBuy {
   font-size: 11px;
-  color: var(--dim);
+  color: var(--mut);
   white-space: nowrap;
 }
 
@@ -501,7 +501,7 @@
 
 .statText span {
   font-size: 12px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .statValue {
@@ -513,7 +513,7 @@
 
 .statValue strong {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -560,7 +560,7 @@
 
 .donutHole strong {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -619,7 +619,7 @@
   align-items: center;
   padding: 12px 16px;
   border: 1px solid var(--red);
-  border-radius: 14px;
+  border-radius: 12px;
   color: var(--red);
   background: color-mix(in oklch, var(--red) 8%, transparent);
   font-size: 14px;
@@ -656,7 +656,7 @@
   background: transparent;
   color: var(--mut);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -674,10 +674,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--red);
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   display: grid;
   place-items: center;
 }
@@ -714,7 +714,7 @@
 }
 
 .itemDate {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -741,7 +741,7 @@
 .emptyList {
   padding: 24px 18px;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .planRow {
@@ -940,10 +940,10 @@ select.salaryInput {
 .recCat {
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 16px;
   flex: none;
 }
 
@@ -974,7 +974,7 @@ select.salaryInput {
   background: transparent;
   color: var(--mut);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -985,7 +985,7 @@ select.salaryInput {
 
 .recMore {
   font-size: 12px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .salaryCur {
@@ -1011,11 +1011,11 @@ select.salaryInput {
   gap: 12px;
   margin-top: 14px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid color-mix(in oklch, var(--amb) 35%, var(--line2));
   background: color-mix(in oklch, var(--amb) 9%, var(--panel));
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -1036,7 +1036,7 @@ select.salaryInput {
   background: var(--amb);
   color: #1a1206;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 @media (max-width: 759px) {
@@ -1068,7 +1068,7 @@ select.salaryInput {
   border: 1px solid var(--line2);
   background: var(--panel);
   backdrop-filter: blur(16px);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -1081,7 +1081,7 @@ select.salaryInput {
 }
 
 .projPill small {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -1143,7 +1143,7 @@ select.salaryInput {
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .xMid {
@@ -1219,7 +1219,7 @@ select.salaryInput {
   align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mut);
 }
 
@@ -1263,7 +1263,7 @@ select.salaryInput {
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .statusPay {
@@ -1275,7 +1275,7 @@ select.salaryInput {
   background: var(--acc);
   color: var(--onacc);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   margin-top: 4px;
@@ -1302,12 +1302,12 @@ select.salaryInput {
   max-width: 340px;
   align-self: center;
   aspect-ratio: 1.586;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1.5px dashed color-mix(in oklch, var(--acc) 45%, var(--line2));
   background: color-mix(in oklch, var(--acc) 4%, transparent);
   color: var(--fg);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   flex-direction: column;
@@ -1579,5 +1579,15 @@ select.salaryInput {
   }
   .notice span:nth-child(2) {
     flex: 1;
+  }
+}
+
+@media (max-width: 759px) {
+  /* En "Qué tenés que pagar" el vencimiento importa: se muestra también en el celular. */
+  .itemDue {
+    display: inline;
+  }
+  .distPanel .legendList {
+    flex-basis: 100%;
   }
 }

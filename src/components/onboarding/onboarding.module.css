@@ -31,7 +31,7 @@
   background: none;
   color: var(--mut);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   min-height: var(--touch);
 }
 
@@ -64,7 +64,7 @@
 
 .bar {
   height: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--line2);
   transition: background 0.3s;
 }
@@ -115,7 +115,7 @@
   font-weight: 600;
   border: 1px solid var(--line2);
   background: var(--panel);
-  font-size: 15px;
+  font-size: 14px;
   color: var(--fg);
   width: 100%;
 }
@@ -180,10 +180,10 @@
   min-width: 0;
   height: 40px;
   padding: 0 12px;
-  border-radius: 11px;
+  border-radius: 12px;
   border: 1px solid var(--line2);
   background: var(--elev);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--fg);
 }
@@ -196,7 +196,7 @@
   background: transparent;
   color: var(--dim);
   cursor: pointer;
-  font-size: 19px;
+  font-size: 20px;
   flex: none;
 }
 
@@ -214,7 +214,7 @@
 .small {
   height: 38px;
   padding: 0 10px;
-  border-radius: 11px;
+  border-radius: 12px;
   border: 1px solid var(--line2);
   background: var(--elev);
   font-size: 14px;
@@ -225,7 +225,7 @@
 
 .addDashed {
   height: 52px;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1px dashed var(--line2);
   background: transparent;
   color: var(--mut);
@@ -277,7 +277,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -299,7 +299,7 @@
   background: transparent;
   color: var(--dim);
   cursor: pointer;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .billDel:hover {
@@ -330,7 +330,7 @@
 .strategy {
   text-align: left;
   padding: 18px 20px;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1px solid var(--line);
   background: var(--panel);
   cursor: pointer;
@@ -355,7 +355,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .radio {
@@ -373,7 +373,7 @@
 
 .strategyDesc {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   padding-left: 24px;
 }
 
@@ -381,7 +381,7 @@
 
 .error {
   color: var(--red);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: -10px;
 }
 
@@ -430,7 +430,7 @@
 }
 
 .next span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 @media (max-width: 759px) {
@@ -509,7 +509,7 @@
 
 .depositHint {
   font-size: 12px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 /* Celular: nombre arriba; monto, día y quitar abajo a la derecha (v16) */

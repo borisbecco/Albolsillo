@@ -102,10 +102,10 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: color-mix(in oklch, var(--pos) 14%, transparent);
   color: var(--pos);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .primary {
@@ -146,12 +146,12 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mut);
 }
 
 .switch .link {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -164,7 +164,7 @@
   background: none;
   padding: 0;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
   margin-bottom: 14px;
 }
@@ -179,7 +179,7 @@
   background: none;
   padding: 0;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -187,11 +187,11 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .row .link {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .mailIcon {
@@ -223,7 +223,7 @@
 
 .bar {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--line2);
   transition: background 0.2s;
 }
@@ -261,7 +261,7 @@
   background: var(--panel);
   color: var(--fg);
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: 0.12em;
 }
 
@@ -280,11 +280,11 @@
   top: 50%;
   transform: translateY(-50%);
   color: var(--pos);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .inviteHint {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 

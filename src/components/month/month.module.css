@@ -18,7 +18,7 @@
   overflow-y: auto;
   background: color-mix(in oklch, var(--bg) 96%, var(--fg) 4%);
   border: 1px solid var(--line2);
-  border-radius: 26px;
+  border-radius: 24px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -63,7 +63,7 @@
 
 .box {
   padding: 16px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--elev);
   display: flex;
   flex-direction: column;
@@ -80,14 +80,14 @@
 .boxHead strong,
 .step strong {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .link {
   border: 0;
   background: none;
   color: var(--acc);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   padding: 0;
 }
@@ -111,7 +111,7 @@
 }
 
 .kpis strong {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -123,13 +123,13 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mut);
   text-wrap: pretty;
 }
 
 .note span {
-  font-size: 18px;
+  font-size: 16px;
   flex: none;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .sub {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mut);
   margin-top: -4px;
   text-wrap: pretty;
@@ -192,7 +192,7 @@
 
 .bill strong,
 .card strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -202,11 +202,11 @@
 .bill small,
 .card small {
   font-size: 11px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 .bill b {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -218,7 +218,7 @@
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .total span {
@@ -240,7 +240,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--fg);
@@ -261,7 +261,7 @@
 }
 
 .option strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -271,7 +271,7 @@
 }
 
 .option b {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -295,7 +295,7 @@
 .chip {
   width: 44px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 8px;
   flex: none;
 }
 
@@ -331,7 +331,7 @@
 .secondary,
 .primary {
   height: 48px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
   font-size: 14px;
@@ -368,7 +368,7 @@
 }
 
 .expired > strong {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -415,7 +415,7 @@
 }
 
 .net strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -431,11 +431,11 @@
     padding: 0;
   }
   .modal {
-    border-radius: 26px 26px 0 0;
+    border-radius: 24px 24px 0 0;
     max-height: 94dvh;
   }
   .expired {
-    border-radius: 26px 26px 0 0;
+    border-radius: 24px 24px 0 0;
     max-width: 100%;
   }
 }

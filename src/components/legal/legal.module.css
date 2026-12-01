@@ -20,7 +20,7 @@
   background: transparent;
   color: var(--mut);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -37,12 +37,12 @@
 
 .head h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -0.02em;
 }
 
 .head span {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -54,7 +54,7 @@
 
 .section h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .section p {

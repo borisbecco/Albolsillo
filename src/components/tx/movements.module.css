@@ -65,7 +65,7 @@
   background: transparent;
   color: var(--mut);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   transition: background 0.2s, color 0.2s;
 }
@@ -83,7 +83,7 @@
   border: 1px solid var(--acc);
   background: color-mix(in oklch, var(--acc) 16%, var(--panel));
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -92,7 +92,7 @@
 }
 
 .accFilter span:first-child {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--acc);
 }
 
@@ -168,7 +168,7 @@
 
 .kpi {
   border: 1px solid var(--line2);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--panel);
   backdrop-filter: blur(20px);
   box-shadow: var(--cardsh);
@@ -185,7 +185,7 @@
 }
 
 .kpi strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -254,13 +254,13 @@
 }
 
 .rowCat {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
   white-space: pre;
 }
 
 .status {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--dim);
 }
 
@@ -327,7 +327,7 @@
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -340,7 +340,7 @@
 }
 
 .exportBtn span {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .exportMenu {
@@ -350,7 +350,7 @@
   z-index: 12;
   width: 250px;
   padding: 6px;
-  border-radius: 18px;
+  border-radius: 16px;
   border: 1px solid var(--line2);
   background: color-mix(in oklch, var(--bg) 95%, var(--fg) 5%);
   box-shadow: var(--shadow);
@@ -377,7 +377,7 @@
 }
 
 .exportMenu button > span:first-child {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .exportMenu button > span:last-child {
@@ -392,7 +392,7 @@
 
 .exportMenu small {
   font-size: 12px;
-  color: var(--dim);
+  color: var(--mut);
 }
 
 /* ─── Eliminar: tachito por fila y modo Seleccionar ─── */
@@ -444,7 +444,7 @@
   border: 0;
   background: transparent;
   color: var(--dim);
-  font-size: 19px;
+  font-size: 20px;
   cursor: pointer;
   transition: color 0.15s, background 0.15s;
 }
@@ -513,7 +513,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 8px 8px 18px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--elev);
   border: 1px solid var(--line2);
   box-shadow: var(--shadow);
@@ -527,7 +527,7 @@
 .selDelete {
   height: 40px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   font: inherit;
   cursor: pointer;
   display: flex;
@@ -553,7 +553,7 @@
 }
 
 .selDelete span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 @media (max-width: 759px) {

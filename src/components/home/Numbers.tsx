@@ -51,7 +51,7 @@ export function DistPanel() {
             <strong>{fmt(S.out)}</strong>
           </div>
         </div>
-        <div className={`${h.legendList} ${h.legendCols}`}>
+        <div className={h.legendList}>
           {sorted.slice(0, 8).map(([id, v]) => (
             <Link key={id} href={`${VIEWS.mov.href}?cat=${id}`} className={h.legendItem}>
               <i style={{ background: catColor(id) }} />

@@ -7,11 +7,11 @@
 
 .mut {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .dim {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -70,7 +70,7 @@
   border: 1px solid var(--line2);
   background: var(--panel);
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -83,7 +83,7 @@
 }
 
 .pillBtn span {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .card {
@@ -169,7 +169,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -206,7 +206,7 @@
 }
 
 .fixRow b {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -218,7 +218,7 @@
 .fixBar {
   display: flex;
   height: 10px;
-  border-radius: 5px;
+  border-radius: 4px;
   overflow: hidden;
   gap: 3px;
   background: var(--elev);
@@ -226,14 +226,14 @@
 
 .fixBar div:first-child {
   background: linear-gradient(90deg, var(--deep), var(--acc2));
-  border-radius: 5px;
+  border-radius: 4px;
   box-shadow: 0 0 12px -2px var(--acc);
 }
 
 .fixBar div:last-child {
   flex: 1;
   background: var(--line2);
-  border-radius: 5px;
+  border-radius: 4px;
 }
 
 .two {
@@ -275,7 +275,7 @@
 .legend i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .bars {
@@ -347,7 +347,7 @@
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .foot span {
@@ -481,7 +481,7 @@
 .merchBar > div {
   flex: 1;
   height: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--elev);
   overflow: hidden;
 }
@@ -489,11 +489,11 @@
 .merchBar > div > div {
   height: 100%;
   background: linear-gradient(90deg, var(--deep), var(--acc2));
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .merchBar span {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -503,7 +503,7 @@
   align-items: center;
   gap: 6px;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   text-wrap: pretty;
 }
 
@@ -528,7 +528,7 @@
   grid-template-columns: minmax(0, 0.8fr) 84px minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .tr {
@@ -536,7 +536,7 @@
 }
 
 .th {
-  color: var(--dim);
+  color: var(--mut);
   font-size: 11px;
 }
 
@@ -548,7 +548,7 @@
 }
 
 .ipcCell small {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .table .right {

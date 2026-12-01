@@ -19,13 +19,13 @@
 
 .head strong {
   font-weight: 700;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .head span,
 .note {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   text-wrap: pretty;
 }
 
@@ -50,7 +50,7 @@
 
 .drop {
   min-height: 180px;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1.5px dashed var(--line2);
   background: var(--elev);
   color: var(--mut);
@@ -76,13 +76,13 @@
 }
 
 .drop span {
-  font-size: 34px;
+  font-size: 40px;
   color: var(--acc2);
 }
 
 .drop strong {
   color: var(--fg);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .drop small {
@@ -139,7 +139,7 @@
 
 .rowTop strong {
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -148,7 +148,7 @@
 .rowTop em {
   flex: none;
   font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--r-pill);
@@ -158,7 +158,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--dim);
+  color: var(--mut);
   font-size: 12px;
 }
 
@@ -174,7 +174,7 @@
 }
 
 .amount {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -187,7 +187,7 @@
   gap: 10px;
   flex-wrap: wrap;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Categoría aprendida para ese comercio */
