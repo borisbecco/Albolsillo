@@ -26,12 +26,14 @@ run("Inicio y Proyección", async ({ check, ctx }) => {
   await u.tx({ date: day(10), description: "Heladera", category_id: "hogar", amount: "300000", account_id: null, card_id: card.id, installments: 3 });
   await u.post(`/cards/${card.id}/payments`, { amount: "700000", currency: "ARS", account_id: acc.id });
 
-  const page = await login(ctx, u, { width: 1440, waitFor: "text=Mis números" });
+  const page = await login(ctx, u, { width: 1440, waitFor: "text=Últimos movimientos" });
   await page.waitForTimeout(1000);
   const main = () => page.locator("main[class*=main]").innerText();
   let t = await main();
-  check("pastilla de proyección", /Si seguís así, terminás el mes gastando/.test(t) && /(te quedarían|más que tus ingresos)/.test(t));
-  check("eje con Hoy", /Hoy · \d+/.test(t));
+  check("número de fin de mes", /Te (queda|va a faltar) a fin de mes/.test(t) && !t.includes("Si seguís así"));
+  check("debajo: Entró, Gastaste, Falta pagar y Reserva", ["Entró", "Gastaste", "Falta pagar", "Reserva del día a día"].every((x) => t.includes(x)));
+  check("Tu situación", t.includes("Tenés en cuentas") && t.includes("Debés en tarjetas y préstamos"));
+  check("Bolsi notó el duplicado", t.includes("Bolsi notó") && t.includes("Hay un movimiento que parece duplicado"));
   check(
     "estado del resumen",
     /Pagaste\s*\$ 700\.000\s*de\s*\$ 2\.266\.857/.test(t) && /Mínimo \$ 685\.760/.test(t) && /Falta \$ 1\.566\.857/.test(t),
@@ -41,8 +43,9 @@ run("Inicio y Proyección", async ({ check, ctx }) => {
     "una tarjeta: Registrar pago al lado y sin flechas",
     (await page.locator("button:has-text('Registrar pago')").count()) >= 1 && (await page.locator("button[title='Tarjeta siguiente']").count()) === 0,
   );
-  check("Mis números con Próximo vencimiento", t.includes("Próximo vencimiento") && !t.includes("A pagar en tarjetas"));
-  check("Qué pagar este mes", t.includes("Qué pagar este mes"));
+  check("sin Mis números ni Recientes/Próximos", !t.includes("Mis números") && !t.includes("Próximos"));
+  check("Qué tenés que pagar con el alquiler", /Qué tenés que pagar[\s\S]*Alquiler/.test(t) && /pagos? pendientes?/.test(t));
+  check("En qué gastaste y Últimos movimientos", t.includes("En qué gastaste") && t.includes("Últimos movimientos"));
   const dups = page.locator("button:has-text('¿Duplicado? Eliminar')");
   check("posible duplicado marcado (uno solo)", (await dups.count()) === 1, String(await dups.count()));
   await dups.first().click();
@@ -78,7 +81,7 @@ run("Inicio y Proyección", async ({ check, ctx }) => {
   await page.keyboard.press("Escape");
 
   // Celular
-  const mob = await login(ctx, u, { width: 390, height: 844, waitFor: "text=Mis números" });
+  const mob = await login(ctx, u, { width: 390, height: 844, waitFor: "text=Últimos movimientos" });
   await mob.goto(BASE + "/proyeccion");
   await mob.waitForSelector("text=¿Me lo puedo permitir?");
   check("Proyección abre en el celular", true);

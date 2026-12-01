@@ -1,10 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { CATEGORY_BY_ID } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
 import { MONTH_FULL, MONTH_SHORT, todayAR } from "@/lib/month";
-import { pctChange } from "@/lib/plan";
 import { useData } from "@/components/data/DataContext";
 import { useShell } from "@/components/shell/ShellContext";
 import { daysInMonth } from "@/components/debts/obligations";
@@ -30,45 +28,46 @@ function smooth(p: [number, number][]) {
 
 type TxLike = { type: string; date: string; amount: string; currency: "ARS" | "USD"; category_id: string };
 
-/** Gasto acumulado día a día (en pesos) y lo variable hasta un día; card_payment no es gasto. */
-function cumulative(txs: TxLike[], ym: string, days: number, upTo: number, toArs: (n: number, c: "ARS" | "USD") => number) {
+/** Gasto acumulado día a día (en pesos); card_payment no es gasto. */
+function cumulative(txs: TxLike[], ym: string, days: number, toArs: (n: number, c: "ARS" | "USD") => number) {
   const daily = Array.from({ length: days }, () => 0);
-  let variable = 0;
   for (const t of txs) {
     if (t.type !== "out" || !t.date.startsWith(ym)) continue;
     const d = Number(t.date.slice(8));
     if (d > days) continue;
     const v = toArs(Number(t.amount), t.currency);
     daily[d - 1] += v;
-    if (d <= upTo && CATEGORY_BY_ID[t.category_id]?.kind === "var") variable += v;
   }
   let acc = 0;
-  return { cum: daily.map((v) => (acc += v)), variable };
+  return daily.map((v) => (acc += v));
 }
 
-/** Saldo del mes con el gráfico del gasto acumulado y la proyección a fin de mes (handoff v11 › Inicio). */
+/** "Te queda a fin de mes" con el gráfico del gasto acumulado y la proyección (handoff v16 › Inicio). */
 export function Hero() {
   const { month, months, setMonth, user } = useShell();
   const { transactions, toDisplay } = useData();
-  const { S, P, isCurrent, prevYm, projectedOut, pendingFixed, toArs } = useSummary();
+  const { S, P, isCurrent, prevYm, pendingFixed, reserve, income, endOfMonth, toArs } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
   const mIdx = months.indexOf(month);
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
   const pName = MONTH_FULL[Number(prevYm.slice(5)) - 1].toLowerCase();
   const mS = MONTH_SHORT[Number(month.slice(5)) - 1];
-  const bal = toDisplay(S.inc - S.out, "ARS");
+  // Mes actual: lo que queda a fin de mes. Meses anteriores: ingresos − gastos.
+  const bal = toDisplay(isCurrent ? endOfMonth : S.inc - S.out, "ARS");
+  const label = isCurrent ? (bal < 0 ? "Te va a faltar a fin de mes" : "Te queda a fin de mes") : `${bal < 0 ? "Gastaste de más en" : "Te quedaron en"} ${mName}`;
+  // Lo que se espera cobrar (sueldo del registro inicial) y todavía no se cargó.
+  const toCollect = isCurrent ? Math.max(0, income - S.inc) : 0;
 
   const evo = useMemo(() => {
     const dN = daysInMonth(month);
     const dNow = isCurrent ? Math.min(Number(todayAR().slice(8)), dN) : dN;
-    const curC = cumulative(transactions, month, dN, dNow, toArs);
-    const curCum = curC.cum.slice(0, dNow);
-    const prevCum = P ? cumulative(transactions, prevYm, dN, dN, toArs).cum : [];
+    const curCum = cumulative(transactions, month, dN, toArs).slice(0, dNow);
+    const prevCum = P ? cumulative(transactions, prevYm, dN, toArs) : [];
     const cc = curCum[curCum.length - 1] ?? 0;
     const hasProj = isCurrent && dNow < dN && S.out > 0;
-    // proyección = gastado hasta hoy + fijos pendientes + (variable hasta hoy / día de hoy) × días restantes
-    const projEnd = hasProj ? cc + pendingFixed + (curC.variable / Math.max(1, dNow)) * (dN - dNow) : cc;
+    // Proyección = gastado hasta hoy + fijos pendientes + reserva del día a día (la misma cuenta que el número grande).
+    const projEnd = hasProj ? cc + pendingFixed + reserve : cc;
     const gMax = Math.max(1, ...curCum, ...prevCum, projEnd, S.inc) * 1.12;
     const gp = (a: number[]) => a.map((v, i): [number, number] => [(i / Math.max(1, dN - 1)) * CW, CH - (v / gMax) * CH]);
     const gc = gp(curCum);
@@ -89,16 +88,13 @@ export function Hero() {
       hasProj,
       projEnd,
       projColor: !S.inc ? "var(--fg)" : over ? "var(--red)" : "var(--pos)",
-      projSub: !S.inc ? "cargá tus ingresos para compararlo" : over ? `${fmt(projEnd - S.inc)} más que tus ingresos` : `te quedarían ${fmt(S.inc - projEnd)}`,
       x0: `1 ${mS}`,
       xMid: hasProj ? `Hoy · ${dNow} ${mS}` : "",
       x1: `${dN} ${mS}`,
     };
-    // fmt depende de toDisplay y cur
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transactions, month, prevYm, P, isCurrent, toArs, pendingFixed, S.inc, S.out, mS, cur, toDisplay]);
+  }, [transactions, month, prevYm, P, isCurrent, toArs, pendingFixed, reserve, S.inc, S.out, mS]);
 
-  const better = P ? projectedOut <= P.out : null;
+  const chartLabel = `Gasto acumulado de ${mName}: ${fmt(S.out)}${evo.hasProj ? `, proyectado a fin de mes ${fmt(evo.projEnd)}` : ""}${S.inc > 0 ? `, ingresos ${fmt(S.inc)}` : ""}`;
 
   return (
     <section className={h.hero} data-tour="hero">
@@ -117,32 +113,32 @@ export function Hero() {
           chevron_right
         </button>
       </div>
-      <div className={h.heroLabel}>
-        {isCurrent ? "Saldo disponible · " : "Balance de "}
-        {mName} {month.slice(0, 4)}
-      </div>
+      <div className={h.heroLabel}>{label}</div>
       <div className={h.heroStats}>
         <span>
-          Ingresos <strong style={{ color: "var(--acc)" }}>{fmt(S.inc)}</strong>
+          Entró <strong>{fmt(S.inc)}</strong>
         </span>
+        {toCollect > 0 && (
+          <span title="El sueldo u otros ingresos que cargaste en el registro y todavía no se sumaron este mes">
+            Falta cobrar <strong>{fmt(toCollect)}</strong>
+          </span>
+        )}
         <span>
-          Gastos <strong style={{ color: "var(--red)" }}>{fmt(S.out)}</strong>
+          Gastaste <strong>{fmt(S.out)}</strong>
         </span>
-        <span>
-          vs. mes anterior{" "}
-          <strong style={{ color: better === null ? "var(--mut)" : better ? "var(--pos)" : "var(--red)" }}>{P ? `${pctChange(projectedOut, P.out)} gasto` : "—"}</strong>
-        </span>
+        {isCurrent && (
+          <>
+            <span>
+              Falta pagar <strong>{fmt(pendingFixed)}</strong>
+            </span>
+            <span title="Lo que te queda del presupuesto de las categorías del día a día (súper, transporte, salidas)">
+              Reserva del día a día <strong>{fmt(reserve)}</strong>
+            </span>
+          </>
+        )}
       </div>
 
-      {evo.hasProj && (
-        <div className={h.projPill}>
-          <span>Si seguís así, terminás el mes gastando</span>
-          <strong style={{ color: evo.projColor }}>{fmt(evo.projEnd)}</strong>
-          <small>· {evo.projSub}</small>
-        </div>
-      )}
-
-      <div className={h.chart} aria-hidden>
+      <div className={h.chart} role="img" aria-label={chartLabel}>
         <svg viewBox={`0 0 ${CW} ${CH}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="gHero" x1="0" y1="0" x2="0" y2="1">

@@ -5,7 +5,7 @@ run("Recurrentes y presupuesto", async ({ check, ctx }) => {
   const u = await newUser("recur");
   const acc = await u.account("Galicia");
   await u.tx({ date: `${prevMonth}-01`, description: "Netflix", category_id: "subs", amount: "9000", recurring: true, account_id: acc.id });
-  await u.tx({ date: `${prevMonth}-02`, description: "Gimnasio", category_id: "salud", amount: "25000", recurring: true, account_id: acc.id });
+  await u.tx({ date: `${prevMonth}-01`, description: "Gimnasio", category_id: "salud", amount: "25000", recurring: true, account_id: acc.id });
   await u.tx({ description: "Despegar", category_id: "viajes", amount: "300000", account_id: acc.id });
 
   const page = await login(ctx, u, { waitFor: "text=movimientos se repiten este mes" });

@@ -3,8 +3,8 @@ import { BASE, run, newUser, login } from "./lib.mjs";
 
 run("Préstamos", async ({ check, ctx }) => {
   const u = await newUser("prest");
-  // Préstamo con datos rotos: cuota de $ 21 y saldo mayor que lo que falta
-  await u.post("/loans", { name: "Prestamo Banco Galicia", installment: "21", due_day: 5, n: 18, of: 24, tna: "40", balance: "1150668000" });
+  // Préstamo con datos rotos: cuota de $ 21 y saldo mayor que lo que falta. Vence el 1 para que ya haya pasado el vencimiento.
+  await u.post("/loans", { name: "Prestamo Banco Galicia", installment: "21", due_day: 1, n: 18, of: 24, tna: "40", balance: "1150668000" });
 
   const page = await login(ctx, u, { height: 860 });
   await page.goto(BASE + "/deudas");

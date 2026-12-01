@@ -25,8 +25,9 @@ run("Ingresos en la bienvenida", async ({ check, ctx }) => {
   for (let i = 0; i < 3; i++) await page.click("button:has-text('Siguiente')");
   await page.click("button:has-text('Armar mi plan')");
   await page.waitForURL((url) => !url.pathname.startsWith("/bienvenida"), { timeout: 15000 });
-  await page.waitForSelector("text=¿Ya cobraste tus otros ingresos?", { timeout: 15000 });
-  check("dos avisos", (await page.locator("text=¿Ya cobraste el sueldo?").count()) === 1);
+  // El día de cobro el aviso dice "Hoy cobrás…"; después, "¿Ya cobraste…?".
+  await page.waitForSelector("text=/(Hoy cobrás|¿Ya cobraste) tus otros ingresos/", { timeout: 15000 });
+  check("dos avisos", (await page.locator("text=/(Hoy cobrás|¿Ya cobraste) el sueldo/").count()) === 1);
   // El recorrido guiado arranca solo para un usuario nuevo
   await page.locator("button:has-text('Saltar')").click().catch(() => {});
   await page.waitForTimeout(400);

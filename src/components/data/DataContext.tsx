@@ -12,6 +12,7 @@ import { CATEGORY_BY_ID } from "@/lib/categories";
 import { demoData } from "@/lib/demo";
 import { learnableKey, merchantKey } from "@/lib/merchant-key";
 import { guessCategory } from "@/lib/merchants";
+import { findDuplicates } from "@/lib/duplicates";
 import { delta, loadPending, savePending, sortTx, type Core } from "./helpers";
 import type { Bootstrap, BudgetRow, Data, FxResponse, OnboardingDraft, Tx, TxDraft } from "./types";
 import { useAccountActions } from "./accounts";
@@ -342,7 +343,7 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
   }, [reload]);
 
   const deleteTxs = useCallback(
-    async (ids: string[]) => {
+    async (ids: string[], message?: string) => {
       const set = new Set(ids);
       const removed = txRef.current.filter((t) => set.has(t.id));
       if (!removed.length) return false;
@@ -354,11 +355,12 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
       const putBackLocal = () => local.length && setTransactions((list) => sortTx([...list, ...local]));
       const cuotas = removed.some((t) => t.installment_number === 1);
       const msg =
-        removed.length === 1
+        message ??
+        (removed.length === 1
           ? cuotas
             ? "Eliminamos la compra y cancelamos las cuotas que faltaban"
             : "Movimiento eliminado"
-          : `Eliminamos ${removed.length} movimientos`;
+          : `Eliminamos ${removed.length} movimientos`);
       let token: string | null = null;
       if (remote.length) {
         try {
@@ -452,7 +454,7 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
 
   const failed = transactions.find((t) => t.id === failedId && t.status === "failed") ?? null;
 
-  const value: Omit<Data, "demo"> = {
+  const value: Omit<Data, "demo" | "duplicates"> = {
     transactions,
     accounts,
     cards,
@@ -536,7 +538,9 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
   const realIsEnough = txThisMonth && cards.length > 0 && firstStepsDone >= 3;
   const demo = tourStep !== null && !realIsEnough;
   const demoSet = useMemo(() => (demo ? demoData(todayAR()) : null), [demo]);
-  const shown: Data = demoSet ? { ...value, ...demoSet, demo: true } : { ...value, demo: false };
+  const dupSource = demoSet?.transactions ?? transactions;
+  const duplicates = useMemo(() => findDuplicates(dupSource), [dupSource]);
+  const shown: Data = demoSet ? { ...value, ...demoSet, duplicates, demo: true } : { ...value, duplicates, demo: false };
 
   return <Ctx.Provider value={shown}>{children}</Ctx.Provider>;
 }

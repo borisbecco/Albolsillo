@@ -101,7 +101,7 @@ export function CardsCarousel() {
       <div className={h.statusPaid}>
         Pagaste <strong>{fmt(paid)}</strong> de {fmt(total)}
       </div>
-      <div className={h.statusTrack}>
+      <div className={h.statusTrack} role="progressbar" aria-label="Pagado del resumen" aria-valuetext={`${fmt(paid)} de ${fmt(total)}`}>
         <div style={{ width: pct(paid) }} />
         {minimum > 0 && <span title="Pago mínimo" style={{ left: pct(minimum) }} />}
       </div>
@@ -134,7 +134,7 @@ export function CardsCarousel() {
         </div>
       ) : (
         <>
-          <div className={h.carouselWrap}>
+          <div className={h.carouselWrap} role="region" aria-roledescription="carrusel" aria-label="Mis tarjetas" tabIndex={0}>
             <button className={`${h.carArrow} ${h.left} material-symbols-rounded`} title="Tarjeta anterior" disabled={active === 0} onClick={() => goTo(active - 1)}>
               chevron_left
             </button>
@@ -156,7 +156,7 @@ export function CardsCarousel() {
           </div>
           <div className={h.dots}>
             {cards.map((card, i) => (
-              <button key={card.id} className={h.dot} data-active={i === active} title={card.name} onClick={() => goTo(i)} />
+              <button key={card.id} className={h.dot} data-active={i === active} title={card.name} aria-label={card.name} aria-current={i === active || undefined} onClick={() => goTo(i)} />
             ))}
           </div>
           {status}

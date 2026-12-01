@@ -25,7 +25,7 @@ function dayLabel(ymd: string) {
 
 export function MovementsView() {
   const { month, user, setDetailId, movAccount, setMovAccount, setAutoSheet } = useShell();
-  const { transactions, accounts, toDisplay, deleteTxs, detected } = useData();
+  const { transactions, accounts, toDisplay, deleteTxs, detected, duplicates } = useData();
   const accFilter = accounts.find((x) => x.id === movAccount) ?? null;
   const [q, setQ] = useState("");
   const [type, setType] = useState<TypeFilter>("all");
@@ -313,15 +313,30 @@ export function MovementsView() {
                     {formatMoney(Number(t.amount), t.currency)}
                   </span>
                 </button>
-                {!selMode && (
+                {!selMode && duplicates.has(t.id) && (
                   <button
-                    className={`${m.trash} material-symbols-rounded`}
-                    title="Eliminar"
-                    aria-label={`Eliminar ${t.description}`}
-                    onClick={() => void deleteTxs([t.id])}
+                    className={m.dupPill}
+                    title="Mismo comercio y monto que otro movimiento del mismo día o del día anterior. Tocá para eliminar este."
+                    onClick={() => void deleteTxs([t.id], "Eliminamos el duplicado")}
                   >
-                    delete
+                    <span className="material-symbols-rounded">content_copy</span>¿Duplicado? Eliminar
                   </button>
+                )}
+                {/* En el celular no hay acciones en la fila (cortaban el nombre): se toca para abrir el detalle. */}
+                {!selMode && (
+                  <span className={m.rowActs}>
+                    <button className={`${m.trash} material-symbols-rounded`} title="Editar" aria-label={`Editar ${t.description}`} onClick={() => setDetailId(t.id)}>
+                      edit
+                    </button>
+                    <button
+                      className={`${m.trash} ${m.del} material-symbols-rounded`}
+                      title="Eliminar"
+                      aria-label={`Eliminar ${t.description}`}
+                      onClick={() => void deleteTxs([t.id])}
+                    >
+                      delete
+                    </button>
+                  </span>
                 )}
               </div>
             ))}

@@ -178,8 +178,8 @@ export type Data = {
   createTx: (d: TxDraft) => Promise<void>;
   updateTx: (id: string, d: Partial<TxDraft>) => Promise<boolean>;
   deleteTx: (id: string) => Promise<boolean>;
-  /** Borra uno o varios movimientos y ofrece Deshacer durante unos segundos. */
-  deleteTxs: (ids: string[]) => Promise<boolean>;
+  /** Borra uno o varios movimientos y ofrece Deshacer durante unos segundos; `message` reemplaza el aviso. */
+  deleteTxs: (ids: string[], message?: string) => Promise<boolean>;
   /** Vuelve a pedir todos los datos al servidor (después de operaciones con varios efectos). */
   reload: () => Promise<void>;
   /** Gastos detectados pendientes de confirmar. */
@@ -197,6 +197,8 @@ export type Data = {
   demo: boolean;
   /** Categoría sugerida para un comercio: la que elegiste antes o, si no, la de la lista. */
   suggestCategory: (description: string) => string | null;
+  /** Posibles duplicados: id del movimiento repetido → id del original (src/lib/duplicates.ts). */
+  duplicates: Map<string, string>;
   failed: Tx | null;
   retryFailed: () => void;
   dismissFailed: () => void;

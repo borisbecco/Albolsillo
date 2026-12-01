@@ -451,8 +451,56 @@
 
 .trash:hover,
 .trash:focus-visible {
+  color: var(--fg);
+  background: var(--hover);
+}
+
+.del:hover,
+.del:focus-visible {
   color: var(--red);
   background: color-mix(in oklch, var(--red) 12%, transparent);
+}
+
+.rowActs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+/* Posible duplicado: pastilla ámbar al lado de la fila */
+.dupPill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-right: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--amb) 40%, transparent);
+  background: color-mix(in oklch, var(--amb) 14%, transparent);
+  color: var(--amb);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dupPill .material-symbols-rounded {
+  font-size: 14px;
+}
+
+@media (max-width: 759px) {
+  .rowActs {
+    display: none;
+  }
+  .rowWrap {
+    padding-right: 0;
+  }
+  .dupPill {
+    margin-right: 12px;
+  }
 }
 
 .selBar {

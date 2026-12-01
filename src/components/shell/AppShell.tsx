@@ -22,7 +22,8 @@ import { AlertsPanel } from "@/components/alerts/AlertsPanel";
 import { useAlerts } from "@/components/alerts/useAlerts";
 import { NewMonthModal, laterToday } from "@/components/month/NewMonthModal";
 import { NetBanner, SessionExpiredModal } from "@/components/month/SystemStatus";
-import { currentMonth } from "@/lib/month";
+import { currentMonth, todayAR } from "@/lib/month";
+import { useObligations } from "@/components/debts/obligations";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api-client";
 import { ImportModal } from "@/components/import/ImportModal";
 import { ProfilePanel } from "./ProfilePanel";
@@ -62,6 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Con &compartido=1, el service worker dejó el comprobante compartido en la caché: se sube acá.
   const { setAutoSheet } = shell;
   const { shareReceipt } = useData();
+  const obligations = useObligations(currentMonth());
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (!q.get("nuevo") && !q.get("ver")) return;
@@ -234,6 +236,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const firstName = user.name.split(" ")[0] || "hola";
   const ini = initials(user);
+  // Pagos: vencidos o que vencen en los próximos 7 días, sin pagar.
+  const today = Number(todayAR().slice(8));
+  const urgent = obligations.filter((o) => !o.paid && o.day - today <= 7).length;
   const newTxTitle = isPastMonth ? "En un mes pasado no se puede cargar nada" : "Nuevo movimiento (N)";
 
   return (
@@ -256,6 +261,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {g.icon}
               </span>
               <span className={s.sideLabel}>{g.short}</span>
+              {g.views.includes("plan") && urgent > 0 && (
+                <span className={s.navBadge} aria-label={`${urgent} pagos por vencer`}>
+                  {urgent}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
@@ -367,6 +377,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link key={g.id} href={hrefOfGroup(g.id)} className={s.bottomItem} aria-current={g.id === activeGroup.id ? "page" : undefined} onClick={() => go(viewFromPath(hrefOfGroup(g.id)))}>
               <Icon name={g.icon} className={s.bottomIcon} />
               <span>{g.short}</span>
+              {g.views.includes("plan") && urgent > 0 && (
+                <span className={s.navBadge} aria-label={`${urgent} pagos por vencer`}>
+                  {urgent}
+                </span>
+              )}
             </Link>
           ) : (
             <button key="add" className={s.addBtn} data-tour="add" aria-label="Nuevo movimiento" title={newTxTitle} disabled={isPastMonth} onClick={openNewTx}>

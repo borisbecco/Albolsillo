@@ -5,6 +5,9 @@ import { CATEGORIES } from "@/lib/categories";
 import { addMonths, currentMonth } from "@/lib/month";
 import { computePlan, interestByStrategy, monthTotals, type PlanCard } from "@/lib/plan";
 import type { Currency } from "@/lib/money";
+import { computeTight } from "@/lib/tight";
+import { merchantDomain } from "@/lib/merchants";
+import { daysInMonth } from "@/components/debts/obligations";
 import { useData } from "@/components/data/DataContext";
 import { useShell } from "@/components/shell/ShellContext";
 
@@ -61,6 +64,28 @@ export function useSummary() {
     const saveRate = S.inc ? (S.inc - projectedOut) / S.inc : 0;
     const prevSaveRate = P && P.inc ? (P.inc - P.out) / P.inc : 0;
 
-    return { toArs, isCurrent, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
+    // ¿Qué pago primero si no me alcanza? (con lo que calcula la app)
+    const last = daysInMonth(cur);
+    const paidCards = planCards.reduce((x, c) => x + (c.paid ?? 0), 0);
+    const availNet = income - C.out - reserve - paidCards;
+    const tightInput = {
+      bills: pendingBills.map((b) => ({
+        id: b.id,
+        name: b.name,
+        amount: toArs(Number(b.amount), b.currency),
+        day: Math.min(b.due_day, last),
+        categoryId: b.category_id,
+        domain: merchantDomain(b.name),
+      })),
+      loans: pendingLoans.map((l) => ({ id: l.id, name: l.name, installment: Number(l.installment), day: Math.min(l.due_day, last), tna: Number(l.tna) })),
+      cards: cards.map((c, i) => ({ ...planCards[i], paid: planCards[i].paid ?? 0, day: Math.min(c.due_day, last), bank: c.bank })),
+      availNet,
+      pendingFixed,
+    };
+    const tight = computeTight({ ...tightInput, amount: null });
+    // "Te queda a fin de mes": ingresos − gastado − fijos pendientes − reserva del día a día (igual que Proyección).
+    const endOfMonth = income - C.out - pendingFixed - reserve;
+
+    return { toArs, isCurrent, budgets, tightInput, tight, endOfMonth, availNet, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
   }, [month, months, user, transactions, bills, cards, loans, isBillPaid, rate, budgetFor]);
 }
