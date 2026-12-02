@@ -36,7 +36,7 @@ export function viewFromPath(pathname: string): ViewId {
 export const groupOf = (v: ViewId) => GROUPS.find((g) => g.views.includes(v)) ?? GROUPS[0];
 
 /** Estados vacíos de cada vista (textos del prototipo). */
-export type EmptyAction = "newTx" | "import" | "newAccount" | "onboarding" | "newGoal" | "simulate" | "newPerson" | "newCard" | "newBill" | "toDebts";
+export type EmptyAction = "newTx" | "import" | "newAccount" | "onboarding" | "newGoal" | "simulate" | "newInvestment" | "newPerson" | "newCard" | "newBill" | "toDebts";
 
 export type EmptyCopy = {
   icon: string;
@@ -92,7 +92,8 @@ export const EMPTY: Partial<Record<ViewId, EmptyCopy>> = {
     icon: "trending_up",
     title: "Hacé que tu plata rinda",
     text: "Registrá tus plazos fijos, fondos o dólares para ver cuánto ganan frente a la inflación. O simulá uno antes de hacerlo.",
-    cta: { label: "Simular plazo fijo", icon: "calculate", action: "simulate" },
+    cta: { label: "Registrar inversión", icon: "add", action: "newInvestment" },
+    cta2: { label: "Simular plazo fijo", icon: "calculate", action: "simulate" },
   },
   shared: {
     icon: "group",

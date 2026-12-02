@@ -256,15 +256,16 @@ function Simulator({ ipcAvg, hasAccounts }: { ipcAvg: number; hasAccounts: boole
   );
 }
 
-/** Registrar un fondo común o una compra de dólares. */
+/** Registrar una inversión que ya tenés: plazo fijo, fondo común o dólares. */
 function OtherInvestment() {
   const { flash } = useShell();
   const { accounts, createInvestment } = useData();
-  const [kind, setKind] = useState<"fci" | "usd">("fci");
+  const [kind, setKind] = useState<"pf" | "fci" | "usd">("pf");
+  const [days, setDays] = useState("30");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [tna, setTna] = useState("");
-  const options = accounts.filter((a) => (kind === "fci" ? a.currency === "ARS" : true));
+  const options = accounts.filter((a) => (kind !== "usd" ? a.currency === "ARS" : true));
   const [acc, setAcc] = useState("");
   const [busy, setBusy] = useState(false);
   const accId = options.some((o) => o.id === acc) ? acc : (options[0]?.id ?? "");
@@ -275,17 +276,17 @@ function OtherInvestment() {
     setBusy(true);
     const ok = await createInvestment({
       kind,
-      name: name.trim() || (kind === "fci" ? "Fondo común" : "Dólares"),
+      name: name.trim() || (kind === "pf" ? "Plazo fijo" : kind === "fci" ? "Fondo común" : "Dólares"),
       amount: toDecimal(parseAmount(amount)),
       currency: kind === "usd" ? "USD" : "ARS",
-      tna: kind === "fci" ? String(parseAmount(tna) || 0) : null,
+      tna: kind !== "usd" ? String(parseAmount(tna) || 0) : null,
       start_date: todayAR(),
-      days: null,
+      days: kind === "pf" ? Math.max(1, Number(days) || 30) : null,
       account_id: accId,
     });
     setBusy(false);
     if (ok) {
-      flash(kind === "fci" ? "Fondo registrado" : "Dólares registrados", "meta");
+      flash("Inversión registrada", "meta");
       setName("");
       setAmount("");
       setTna("");
@@ -293,15 +294,18 @@ function OtherInvestment() {
   };
 
   return (
-    <section className={s.panel}>
+    <section className={s.panel} id="registrar-inversion">
       <div className={s.panelHead}>
-        <strong>Registrar otra inversión</strong>
-        <span>Un fondo común de inversión o dólares que compraste.</span>
+        <strong>Registrar inversión</strong>
+        <span>Un plazo fijo, un fondo común o dólares que ya tenés. Para hacer uno nuevo, usá el simulador.</span>
       </div>
       <div className={s.row}>
         <div className={s.field}>
           Tipo
           <div className={s.seg} role="group" aria-label="Tipo de inversión">
+            <button aria-pressed={kind === "pf"} onClick={() => setKind("pf")}>
+              Plazo fijo
+            </button>
             <button aria-pressed={kind === "fci"} onClick={() => setKind("fci")}>
               Fondo común
             </button>
@@ -312,16 +316,22 @@ function OtherInvestment() {
         </div>
         <label className={s.field} style={{ flex: "1 1 160px" }}>
           Nombre
-          <input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "fci" ? "Ej. FCI Mercado Pago" : "Ej. Dólares MEP"} maxLength={60} />
+          <input className={s.input} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "pf" ? "Ej. Plazo fijo Galicia" : kind === "fci" ? "Ej. FCI Mercado Pago" : "Ej. Dólares MEP"} maxLength={60} />
         </label>
         <label className={s.field} style={{ flex: "1 1 130px" }}>
           Monto ({kind === "usd" ? "US$" : "$"})
           <input className={s.input} value={amount} onChange={(e) => setAmount(maskAmountEvent(e))} inputMode="decimal" placeholder="0" />
         </label>
-        {kind === "fci" && (
+        {kind !== "usd" && (
           <label className={s.field} style={{ flex: "0 1 100px" }}>
             TNA %
             <input className={s.input} value={tna} onChange={(e) => setTna(maskAmountEvent(e))} inputMode="decimal" placeholder="0" />
+          </label>
+        )}
+        {kind === "pf" && (
+          <label className={s.field} style={{ flex: "0 1 100px" }}>
+            Plazo (días)
+            <input className={s.input} value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" placeholder="30" />
           </label>
         )}
         <label className={s.field} style={{ flex: "1 1 160px" }}>

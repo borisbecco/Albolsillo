@@ -15,6 +15,11 @@ export function EmptyState({ copy }: { copy: EmptyCopy }) {
     if (a === "onboarding") return router.push("/bienvenida");
     if (a === "newGoal") return force("goals");
     if (a === "simulate") return force("inv");
+    if (a === "newInvestment") {
+      force("inv");
+      // Al mostrarse la pantalla, va directo al formulario de registro.
+      return setTimeout(() => document.getElementById("registrar-inversion")?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+    }
     if (a === "newPerson") return force("shared");
     if (a === "toDebts") return router.push(VIEWS.debts.href);
     if (a === "newCard" || a === "newBill") return setDebtSheet({ kind: a === "newCard" ? "card" : "bill", id: null });
