@@ -20,6 +20,8 @@ export type ProjectionInput = {
   installments: { name: string; amount: number; n: number; of: number }[];
   /** Lo que se aparta por mes para las metas (0 si no se separa). */
   goalsMonthly?: number;
+  /** Saldo de tarjetas que queda después del plan de este mes: los meses siguientes lo libre va primero ahí. */
+  cardDebt?: number;
 };
 
 export type ProjectedMonth = {
@@ -28,6 +30,8 @@ export type ProjectedMonth = {
   ym: string;
   loansA: number;
   cuotasA: number;
+  /** Lo que ese mes va a terminar de pagar el saldo de las tarjetas. */
+  cardsA: number;
   free: number;
   ends: { name: string; amt: number }[];
 };
@@ -51,6 +55,7 @@ const ymAdd = (ym: string, k: number) => {
 
 /** Los 12 meses desde el actual, sin la compra. */
 export function projectMonths(i: ProjectionInput): ProjectedMonth[] {
+  let debt = Math.max(0, i.cardDebt ?? 0);
   return Array.from({ length: 12 }, (_, k) => {
     const ln = i.loans.map((l) => ({ l, idx: l.n + (l.paidThisMonth ? k : k + 1) })).filter((o) => o.idx <= o.l.of);
     const cq = i.installments.map((x) => ({ x, idx: x.n + k })).filter((o) => o.idx <= o.x.of);
@@ -58,8 +63,11 @@ export function projectMonths(i: ProjectionInput): ProjectedMonth[] {
     const cuotasA = cq.reduce((s, o) => s + o.x.amount, 0);
     const ends = [...ln.filter((o) => o.idx === o.l.of).map((o) => ({ name: o.l.name, amt: o.l.installment })), ...cq.filter((o) => o.idx === o.x.of).map((o) => ({ name: o.x.name, amt: o.x.amount }))];
     const g = i.goalsMonthly ?? 0;
-    const free = k === 0 ? i.freeNow - g : i.income - i.billsMonthly - loansA - cuotasA - i.variableMonthly - g;
-    return { k, ym: ymAdd(i.month, k), loansA, cuotasA, free, ends };
+    const base = k === 0 ? i.freeNow - g : i.income - i.billsMonthly - loansA - cuotasA - i.variableMonthly - g;
+    // Desde el mes que viene, lo que sobra termina de pagar las tarjetas (como hace el plan de pagos).
+    const cardsA = k === 0 ? 0 : Math.min(debt, Math.max(0, base));
+    debt -= cardsA;
+    return { k, ym: ymAdd(i.month, k), loansA, cuotasA, cardsA, free: base - cardsA, ends };
   });
 }
 

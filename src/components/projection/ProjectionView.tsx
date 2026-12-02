@@ -26,6 +26,8 @@ const writeJson = (k: string, v: unknown) => {
     localStorage.setItem(k, JSON.stringify(v));
   } catch {}
 };
+const SAVED_KEY = "ab-proj-saved";
+type SavedSim = { id: string; desc: string; amount: number; cuotas: number; surcharge: string; offset: number };
 const SCENARIOS: [Scenario, string, string][] = [
   ["base", "Base", "Tus ingresos y gastos siguen como hasta ahora."],
   ["opt", "Optimista", "Tus ingresos suben un 10% desde el mes que viene."],
@@ -38,9 +40,9 @@ const fullName = (ym: string) => `${monthName(ym)} ${ym.slice(0, 4)}`;
 
 /** Planificar › Proyección: "¿Me lo puedo permitir?" y lo que queda libre los próximos 12 meses. */
 export function ProjectionView() {
-  const { user, openNewTxWith } = useShell();
+  const { user, openNewTxWith, flash } = useShell();
   const { cards, toDisplay } = useData();
-  const { C, pendingFixed, reserve, income } = useSummary();
+  const { C, pendingFixed, reserve, income, plan, cardsPlanned } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
 
@@ -111,6 +113,7 @@ export function ProjectionView() {
           { label: "Gastos ya realizados", value: -C.out },
           { label: "Obligaciones fijas pendientes", value: -pendingFixed },
           { label: "Reserva gastos variables", value: -reserve },
+          { label: "Pagos a tarjetas (plan del mes)", value: -(plan.paid + cardsPlanned) },
         ]
       : [
           { label: "Ingresos estimados", value: incomeLater },
@@ -119,9 +122,28 @@ export function ProjectionView() {
           { label: "Cuotas que ya tenés", value: -M.cuotasA },
           { label: as.variable !== null ? "Gasto variable (tu supuesto)" : "Gasto variable (promedio 3 meses)", value: -variableMonthly },
         ];
+  if (M.cardsA) rows.push({ label: "Saldo de tarjetas que queda", value: -M.cardsA });
   if (goalsMonthly) rows.push({ label: "Aportes a metas", value: -goalsMonthly });
   if (mq) rows.push({ label: `Esta compra (cuota ${M.k - offset + 1}/${cuotas})`, value: -mq, acc: true });
   const selFree = M.free - mq;
+
+  const [saved, setSaved] = useState<SavedSim[]>(() => readJson(SAVED_KEY, { list: [] as SavedSim[] }).list);
+  const storeSaved = (list: SavedSim[]) => {
+    setSaved(list);
+    writeJson(SAVED_KEY, { list });
+  };
+  const saveSim = () => {
+    const item: SavedSim = { id: `${Date.now()}`, desc: desc.trim() || "Compra", amount, cuotas, surcharge: surchargeRaw, offset };
+    storeSaved([item, ...saved.filter((x) => !(x.desc === item.desc && x.amount === item.amount && x.cuotas === item.cuotas))].slice(0, 8));
+    flash(`Guardamos ${item.desc} como compra futura. No se cargó como gasto`, "meta");
+  };
+  const openSim = (x: SavedSim) => {
+    setAmountRaw(String(x.amount));
+    setDesc(x.desc === "Compra" ? "" : x.desc);
+    setCuotas(x.cuotas);
+    setSurchargeRaw(x.surcharge);
+    setOffset(x.offset);
+  };
 
   const load = () => {
     const card = cards[0];
@@ -193,6 +215,20 @@ export function ProjectionView() {
         </div>
 
         <div className={p.sep} />
+        <div className={p.verdict} style={{ background: `color-mix(in oklch, ${verdict[2]} 12%, var(--panel))`, borderColor: `color-mix(in oklch, ${verdict[2]} 35%, var(--line2))` }}>
+          <Bolsi key={r.verdict} pose={r.verdict === "ok" ? "meta" : r.verdict === "none" ? "bienvenida" : "alerta"} width={56} height={62} />
+          <div className={p.verdictText}>
+            <strong style={{ color: verdict[2] }}>{verdict[0]}</strong>
+            {r.has && r.worst && (
+              <span className={p.bigFree}>
+                <b style={{ color: colOf(r.worstFree) }}>{fmt(r.worstFree)}</b>
+                <small>libres en el mes más ajustado ({worstName})</small>
+              </span>
+            )}
+            <span>{verdict[1]}</span>
+            {tip && <span className={p.tip}>{tip}</span>}
+          </div>
+        </div>
         {/* Sin importe: solo el formulario y el mensaje de Bolsi (v16). */}
         {r.has && (
         <>
@@ -222,24 +258,43 @@ export function ProjectionView() {
         </>
         )}
 
-        <div className={p.verdict} style={{ background: `color-mix(in oklch, ${verdict[2]} 12%, var(--panel))`, borderColor: `color-mix(in oklch, ${verdict[2]} 35%, var(--line2))` }}>
-          <Bolsi key={r.verdict} pose={r.verdict === "ok" ? "meta" : r.verdict === "none" ? "bienvenida" : "alerta"} width={56} height={62} />
-          <div className={p.verdictText}>
-            <strong style={{ color: verdict[2] }}>{verdict[0]}</strong>
-            <span>{verdict[1]}</span>
-            {tip && <span className={p.tip}>{tip}</span>}
-          </div>
-        </div>
         {r.has && (
         <span className={p.foot}>
           Total {fmt(r.total)}. {surcharge > 0 ? `Con el recargo pagás ${fmt(r.total - amount)} más que de contado.` : "Sin recargo."} {offNote}
         </span>
         )}
-        {r.has && cards.length > 0 && (
-          <button className={p.load} onClick={load}>
-            <span className="material-symbols-rounded">add_card</span>
-            La hice: cargar la compra
-          </button>
+        {r.has && (
+          <div className={p.actions}>
+            <button className={p.saveSim} onClick={saveSim}>
+              <span className="material-symbols-rounded">bookmark_add</span>
+              Guardar como compra futura
+            </button>
+            {cards.length > 0 && (
+              <button className={p.load} onClick={load}>
+                <span className="material-symbols-rounded">add_card</span>
+                La hice: cargar la compra
+              </button>
+            )}
+          </div>
+        )}
+        {saved.length > 0 && (
+          <div className={p.saved}>
+            <strong>Compras que estás pensando</strong>
+            <small>Guardadas en este dispositivo. No cuentan como gasto.</small>
+            {saved.map((x) => (
+              <div key={x.id} className={p.savedRow}>
+                <button className={p.savedMain} onClick={() => openSim(x)} title="Abrir en el simulador">
+                  <span>{x.desc}</span>
+                  <small>
+                    {fmt(x.amount)} · {x.cuotas === 1 ? "1 pago" : `${x.cuotas} cuotas`}
+                  </small>
+                </button>
+                <button className={`${p.savedDel} material-symbols-rounded`} aria-label={`Quitar ${x.desc}`} onClick={() => storeSaved(saved.filter((y) => y.id !== x.id))}>
+                  close
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 

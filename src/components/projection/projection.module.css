@@ -265,7 +265,7 @@
 }
 
 .verdictText strong {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -615,4 +615,122 @@
 
 .switch[data-on]::after {
   transform: translateX(16px);
+}
+
+/* Resultado con protagonismo (revisión de diseño) */
+.bigFree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+}
+
+.bigFree b {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigFree small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+/* Guardar como compra futura */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saveSim {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.saveSim:hover {
+  border-color: var(--acc);
+}
+
+.saveSim .material-symbols-rounded {
+  font-size: 20px;
+  color: var(--acc);
+}
+
+.saved {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--elev);
+}
+
+.saved strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saved > small {
+  color: var(--mut);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.savedRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.savedMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.savedMain small {
+  color: var(--mut);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.savedDel {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mut);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.savedDel:hover {
+  background: var(--hover);
+  color: var(--fg);
 }

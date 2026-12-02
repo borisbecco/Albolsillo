@@ -37,7 +37,7 @@ const monthsLeft = (due: string | null) => {
  */
 export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
   const { transactions, bills, loans, installments, budgetFor, goals, customCategories } = useData();
-  const { C, pendingFixed, reserve, income, toArs } = useSummary();
+  const { pendingFixed, income, toArs, freeAfterPlan, plan, cardsPlanned } = useSummary();
   const month = currentMonth();
   return useMemo(() => {
     const varIds = CATEGORIES.filter((c) => c.type === "out" && c.kind === "var").map((c) => c.id);
@@ -59,7 +59,10 @@ export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
 
     const months = projectMonths({
       month,
-      freeNow: income - C.out - pendingFixed - reserve,
+      // Este mes: lo libre después del plan de tarjetas (igual que Inicio).
+      freeNow: freeAfterPlan,
+      // Lo que queda debiendo en tarjetas después de lo que se paga este mes.
+      cardDebt: Math.max(0, plan.rows.reduce((x, r) => x + Math.max(0, r.balance - (r.paid ?? 0)), 0) - cardsPlanned),
       income: incomeLater,
       billsMonthly,
       variableMonthly: variableLater,
@@ -68,7 +71,10 @@ export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
       installments: installments.map((q) => ({ name: q.name, amount: Number(q.amount), n: q.n, of: q.of })),
     });
     const next = months.slice(1, 7);
-    const freeAvg = next.reduce((s, m) => s + m.free + goalsMonthly, 0) / Math.max(1, next.length);
+    // Para la tabla de estrategias: lo que queda por mes para tarjetas (antes de pagarlas y de las metas).
+    const freeAvg = next.reduce((s, m) => s + m.free + m.cardsA + goalsMonthly, 0) / Math.max(1, next.length);
+    // Para las metas: lo que queda libre después de terminar de pagar las tarjetas.
+    const freeAvgAfterCards = next.reduce((s, m) => s + m.free + goalsMonthly, 0) / Math.max(1, next.length);
     return {
       months,
       /** Gasto variable usado desde el mes que viene */
@@ -77,10 +83,11 @@ export function useProjection(a: Assumptions = DEFAULT_ASSUMPTIONS) {
       incomeLater,
       billsM: billsMonthly,
       freeAvg,
+      freeAvgAfterCards,
       goalsNeed,
       goalsMonthly,
       activeGoals: active.length,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customCategories, transactions, bills, loans, installments, budgetFor, goals, month, income, C.out, pendingFixed, reserve, toArs, a.scenario, a.income, a.variable, a.goals]);
+  }, [customCategories, transactions, bills, loans, installments, budgetFor, goals, month, income, freeAfterPlan, plan, cardsPlanned, pendingFixed, toArs, a.scenario, a.income, a.variable, a.goals]);
 }

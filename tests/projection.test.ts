@@ -73,3 +73,14 @@ test("separar metas resta lo mismo todos los meses", () => {
   assert.equal(con[0].free, sin[0].free - 50000);
   assert.equal(con[5].free, sin[5].free - 50000);
 });
+
+test("el saldo de tarjetas que queda se paga con lo libre de los meses siguientes", () => {
+  const sin = projectMonths(base);
+  const con = projectMonths({ ...base, cardDebt: 500000 });
+  // Libre de diciembre: 2.000.000 − 600.000 − 200.000 − 100.000 − 700.000 = 400.000 → todo a tarjetas
+  assert.equal(con[1].cardsA, 400000);
+  assert.equal(con[1].free, 0);
+  assert.equal(con[2].cardsA, 100000);
+  assert.equal(con[3].free, sin[3].free);
+  assert.equal(con[0].free, sin[0].free);
+});

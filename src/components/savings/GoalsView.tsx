@@ -29,7 +29,7 @@ function monthsLeft(due: string | null) {
 export function GoalsView() {
   const { user, forced } = useShell();
   const { goals, toDisplay } = useData();
-  const { freeAvg, goalsNeed } = useProjection();
+  const { freeAvgAfterCards: freeAvg, goalsNeed } = useProjection();
 
   if (!goals.length && !forced.goals) return <EmptyState copy={EMPTY.goals!} />;
 
