@@ -38,6 +38,10 @@ run("Plan de pagos", async ({ check, ctx }) => {
   check("se abre sola si no alcanza", t.includes("Pagá, en este orden") && t.includes("Posponé o negociá"));
   check("el alquiler va primero", /Pagá, en este orden[\s\S]*?1\s*\n[\s\S]*?Alquiler/.test(t));
   check("Netflix se pospone con Pausar", /Posponé o negociá[\s\S]*Netflix[\s\S]*Pausar este mes/.test(t));
+  check("resumen: Tu plan del mes y qué tenés que pagar", /Tu plan de \w+/.test(t) && t.includes("Qué tenés que pagar") && t.includes("Cobertura del resumen") && t.includes("Sobrante del mes") || t.includes("Te falta este mes"));
+  check("el detalle arranca cerrado", !t.includes("Qué pasa con cada estrategia"));
+  await page.click("button:has-text('Detalle: estrategias, intereses y tarjetas')");
+  t = await page.locator("main[class*=main]").innerText();
   check("sin las tarjetas de estrategia viejas", !t.includes("MENOS INTERÉS"));
   check("tabla de estrategias", t.includes("Qué pasa con cada estrategia") && t.includes("Pagar solo el mínimo") && t.includes("La que usás"));
   await shot(page, "plan");

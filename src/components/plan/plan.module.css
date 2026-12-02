@@ -1140,3 +1140,252 @@ button.compareRow:hover {
     display: none;
   }
 }
+
+/* Tu plan del mes (revisión de diseño) */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--cardsh);
+}
+
+.summaryHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summaryHead > span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.summaryHead strong {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryHead small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.summaryBlock {
+  display: flex;
+  flex-direction: column;
+}
+
+.summaryTitle {
+  font-size: 16px;
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+
+.summaryEmpty,
+.summaryNote {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.payRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.payCard .payRow {
+  padding-bottom: 8px;
+}
+
+.payCardIcon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--blue) 14%, var(--panel));
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.payName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payName strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.payName span {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.payAmt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payAmt small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.payBtn {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.payBtn:hover:not(:disabled) {
+  border-color: var(--acc);
+}
+
+.payBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.payCover {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  padding: 0 0 12px 48px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.payCover strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.payCover > span:last-child {
+  grid-column: 1 / 3;
+}
+
+.payTrack {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--elev);
+  overflow: hidden;
+}
+
+.payTrack div {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.summaryFoot {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.summaryFoot > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.summaryFoot > div span:nth-child(2) {
+  flex: 1;
+}
+
+.summaryFoot .material-symbols-rounded {
+  color: var(--mut);
+  font-size: 20px;
+}
+
+.summaryFoot strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.detailToggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px dashed var(--line2);
+  border-radius: 24px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.detailToggle:hover {
+  border-color: var(--acc);
+}
+
+.detailToggle > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailToggle strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detailToggle small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.detailToggle .material-symbols-rounded {
+  color: var(--mut);
+  font-size: 20px;
+}
+
+@media (max-width: 759px) {
+  .summary {
+    padding: 16px;
+  }
+  .summaryHead strong {
+    font-size: 32px;
+  }
+  .payRow {
+    flex-wrap: wrap;
+  }
+  .payBtn {
+    margin-left: 48px;
+  }
+  .payCover {
+    padding-left: 0;
+  }
+}

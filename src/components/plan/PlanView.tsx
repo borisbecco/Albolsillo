@@ -1,22 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { cardFace, type BankId, type Network } from "@/lib/banks";
 import { formatMoney } from "@/lib/money";
 import { MONTH_SHORT, currentMonth } from "@/lib/month";
-import { EMPTY, VIEWS } from "@/lib/nav";
+import { EMPTY } from "@/lib/nav";
 import type { Strategy } from "@/lib/plan";
 import { CardFace } from "@/components/cards/CardFace";
 import { useData } from "@/components/data/DataContext";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { useShell } from "@/components/shell/ShellContext";
-import { dueInfo } from "@/components/debts/obligations";
 import { useSummary } from "@/components/home/useSummary";
-import { CatIcon } from "@/components/tx/parts";
 import p from "./plan.module.css";
-import { Bolsi } from "@/components/bolsi/Bolsi";
 import { PlanCalc, StrategyTable } from "./PlanParts";
 import { TightSection } from "./TightSection";
+import { PlanSummary } from "./PlanSummary";
+import { useState } from "react";
 
 const STRATS: { id: Strategy; label: string; prio: string; icon: string; how: string }[] = [
   {
@@ -43,14 +41,15 @@ const STRATS: { id: Strategy; label: string; prio: string; icon: string; how: st
 ];
 
 export function PlanView() {
-  const { user, flash, setDebtSheet } = useShell();
-  const { cards, bills, loans, transactions, toDisplay, payBill, installments } = useData();
-  const { plan, interest, income, C, pendingFixed, pendingBills, pendingLoans, reserve, toArs, tight } = useSummary();
+  const { user, setDebtSheet } = useShell();
+  const { cards, bills, loans, transactions, toDisplay, installments } = useData();
+  const { plan, interest, income, C, pendingFixed, reserve, toArs, tight } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
   const month = currentMonth();
   const mShort = MONTH_SHORT[Number(month.slice(5)) - 1];
 
+  const [detail, setDetail] = useState(false);
   if (!cards.length && !bills.length && !loans.length) return <EmptyState copy={EMPTY.plan!} />;
 
   const avoided = plan.rows.reduce((s, r) => s + r.avoidedInterest, 0);
@@ -78,6 +77,20 @@ export function PlanView() {
 
   return (
     <div className={p.wrap}>
+      <PlanSummary />
+      <TightSection />
+
+      <button className={p.detailToggle} aria-expanded={detail} onClick={() => setDetail((v) => !v)}>
+        <span className="material-symbols-rounded">insights</span>
+        <span>
+          <strong>Detalle: estrategias, intereses y tarjetas</strong>
+          <small>Cómo lo calculamos, qué pasa con cada estrategia y cada tarjeta en orden</small>
+        </span>
+        <span className="material-symbols-rounded">{detail ? "expand_less" : "expand_more"}</span>
+      </button>
+
+      {detail && (
+      <>
       <section className={p.hero}>
         <div className={p.heroGlow} />
         <div className={p.heroTop}>
@@ -90,14 +103,14 @@ export function PlanView() {
             <div className={p.badge} data-tone="pos">
               <span className="material-symbols-rounded">savings</span>
               <span>
-                <small>Interés que evitás</small>
+                <small>Interés que evitás este mes</small>
                 <strong>{fmt(avoided)}</strong>
               </span>
             </div>
             <div className={p.badge} data-tone="red">
               <span className="material-symbols-rounded">local_fire_department</span>
               <span>
-                <small>Interés que pagás</small>
+                <small>Interés del mes que viene</small>
                 <strong>{fmt(paying)}</strong>
               </span>
             </div>
@@ -132,7 +145,6 @@ export function PlanView() {
       </section>
 
       <PlanCalc />
-      <TightSection />
 
       {plan.rows.length > 0 && (
         <>
@@ -185,7 +197,7 @@ export function PlanView() {
                   .filter((t) => t.card_id === c.id && t.type === "out" && t.date >= start && (t.installment_number ?? 1) === 1)
                   .reduce((sum, t) => sum + toArs(Number(t.amount), t.currency), 0);
                 return (
-                  <div key={r.id} className={p.cardCol} data-tour={i === 0 ? "plancard" : undefined}>
+                  <div key={r.id} className={p.cardCol}>
                     <div className={p.cardWrap}>
                       <CardFace
                         name={c.name}
@@ -277,87 +289,9 @@ export function PlanView() {
         </>
       )}
 
-      <section className={p.block}>
-        <div className={p.blockHead}>
-          <span>Pagos fijos pendientes</span>
-          <span className={p.mut}>{fmt(pendingFixed)}</span>
-        </div>
-        {pendingBills.length || pendingLoans.length ? (
-          <div className={p.fixed}>
-            {pendingBills.map((b) => {
-              const due = dueInfo(month, b.due_day, false);
-              return (
-                <div key={b.id} className={p.fixedItem}>
-                  <div className={p.fixedTop}>
-                    <CatIcon id={b.category_id} />
-                    <button
-                      className={`${p.check} material-symbols-rounded`}
-                      title="Marcar como pagado"
-                      onClick={async () => (await payBill(b.id, month)) && flash(`${b.name} marcado como pagado`, "gasto")}
-                    >
-                      check
-                    </button>
-                  </div>
-                  <span className={p.fixedName}>{b.name}</span>
-                  <div className={p.fixedBottom}>
-                    <strong>{formatMoney(Number(b.amount), b.currency)}</strong>
-                    <span style={{ color: due.color }}>{due.label}</span>
-                  </div>
-                </div>
-              );
-            })}
-            {pendingLoans.map((l) => {
-              const due = dueInfo(month, l.due_day, false);
-              return (
-                <div key={l.id} className={p.fixedItem}>
-                  <div className={p.fixedTop}>
-                    <CatIcon id="prestamo" />
-                    <button
-                      className={`${p.check} material-symbols-rounded`}
-                      title="Marcar la cuota como pagada"
-                      onClick={() => setDebtSheet({ kind: "loanpay", id: l.id })}
-                    >
-                      check
-                    </button>
-                  </div>
-                  <span className={p.fixedName}>
-                    {l.name} · {l.n + 1}/{l.of}
-                  </span>
-                  <div className={p.fixedBottom}>
-                    <strong>{formatMoney(Number(l.installment), "ARS")}</strong>
-                    <span style={{ color: due.color }}>{due.label}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className={p.allPaid}>Todo pago este mes.</div>
-        )}
-      </section>
 
-      <section className={p.leftover}>
-        <Bolsi pose="bienvenida" width={52} height={57} />
-        <div>
-          <strong style={{ color: plan.short ? "var(--red)" : plan.leftover > 0 ? "var(--pos)" : "var(--fg)" }}>
-            {plan.short ? "No alcanza para los mínimos" : plan.over > 0 ? "Mínimos cubiertos" : plan.leftover > 0 ? `Te sobran ${fmt(plan.leftover)}` : "Todo va a tarjetas"}
-          </strong>
-          <span>
-            {plan.short
-              ? "Recortá gastos variables o usá ahorros para no entrar en mora."
-              : plan.over > 0
-                ? "Ya pagaste los mínimos. Para adelantar más y pagar menos interés, recortá gastos variables."
-                : plan.leftover > 0
-                ? "Después de pagar todo. Podés apartarlo para una meta de ahorro."
-                : "Este mes no queda sobrante."}
-          </span>
-        </div>
-        {!plan.short && plan.leftover > 0 && (
-          <Link href={VIEWS.goals.href} className={p.goalsBtn}>
-            Ir a metas
-          </Link>
-        )}
-      </section>
+      </>
+      )}
     </div>
   );
 }
