@@ -109,7 +109,7 @@
 }
 
 .addCard {
-  min-height: 240px;
+  min-height: 120px;
   border-radius: 24px;
   border: 1.5px dashed color-mix(in oklch, var(--acc) 45%, var(--line2));
   background: color-mix(in oklch, var(--acc) 4%, transparent);
@@ -942,4 +942,35 @@ button.face {
 .cardStatus em {
   font-style: normal;
   font-size: 12px;
+}
+
+/* TNA fuera de lo normal */
+.tnaWarn {
+  color: var(--amb);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.tnaFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--amb);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.tnaFlag .material-symbols-rounded {
+  font-size: 14px;
+}
+
+.cardStatus {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 759px) {
+  .cardStatus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

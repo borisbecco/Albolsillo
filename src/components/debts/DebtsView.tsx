@@ -79,11 +79,16 @@ export function DebtsView() {
                 <div className={d.tile}>
                   <span>TNA</span>
                   <strong style={{ color: "var(--red)" }}>{Number(c.tna)}%</strong>
+                  {Number(c.tna) > 250 && (
+                    <em className={d.tnaFlag} title="Una TNA tan alta infla los intereses del plan. Tocá la tarjeta para corregirla.">
+                      <span className="material-symbols-rounded">warning</span>Revisá la TNA
+                    </em>
+                  )}
                 </div>
               </div>
               {installments.some((q) => q.card_id === c.id) && (
                 <div className={d.cuotas}>
-                  <span className={d.cuotasTitle}>Cuotas sin interés</span>
+                  <span className={d.cuotasTitle}>Compras en cuotas</span>
                   {installments
                     .filter((q) => q.card_id === c.id)
                     .map((q) => (
@@ -245,7 +250,7 @@ export function DebtsView() {
 /** Lo pagado del resumen vigente, las compras nuevas del ciclo y las acciones de la tarjeta. */
 function CardCycle({ card }: { card: CardDto }) {
   const { month, isPastMonth, setDebtSheet } = useShell();
-  const { transactions, toDisplay, user, rate } = useDebtsData();
+  const { transactions, toDisplay, user, rate, installments } = useDebtsData();
   const start = card.cycle_start ?? `${month}-01`;
   const buys = transactions
     .filter((t) => t.card_id === card.id && t.type === "out" && t.date >= start && (t.installment_number ?? 1) === 1)
@@ -260,6 +265,8 @@ function CardCycle({ card }: { card: CardDto }) {
   const paidAll = paid + paidUsd * r;
   const left = Math.max(0, total - paidAll);
   const due = dueInfo(month, card.due_day, covered);
+  // Lo que todavía no está en el resumen: las cuotas que faltan de compras en cuotas.
+  const future = installments.filter((q) => q.card_id === card.id).reduce((x, q) => x + Number(q.amount) * Math.max(0, q.of - q.n), 0);
   return (
     <div className={d.cycle}>
       <div className={d.cardStatus}>
@@ -274,6 +281,14 @@ function CardCycle({ card }: { card: CardDto }) {
         <span>
           <small>Te falta pagar</small>
           <strong style={{ color: left < 1 ? "var(--pos)" : undefined }}>{formatMoney(left, "ARS")}</strong>
+        </span>
+        <span>
+          <small>Cuotas futuras</small>
+          <strong>{formatMoney(future, "ARS")}</strong>
+        </span>
+        <span>
+          <small>Deuda total</small>
+          <strong>{formatMoney(left + future, "ARS")}</strong>
         </span>
         <span>
           <small>Vencimiento</small>

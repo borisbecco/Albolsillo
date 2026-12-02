@@ -146,6 +146,7 @@ export function LoanSheet({ id, onClose }: { id: string | null; onClose: () => v
           <label className={d.field}>
             TNA (opcional)
             <input className={d.input} value={tna} onChange={(e) => edit(setTna)(maskAmountEvent(e))} inputMode="decimal" placeholder="%" />
+            {parseAmount(tna) > 250 && <span className={d.tnaWarn}>Parece muy alta: las tarjetas y préstamos suelen estar entre 40% y 150%. Revisá el resumen.</span>}
           </label>
           <label className={d.field}>
             Saldo restante
