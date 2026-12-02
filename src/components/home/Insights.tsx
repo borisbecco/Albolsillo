@@ -58,7 +58,7 @@ type Notice = { icon: string; text: string; href: string; color: string };
 export function BolsiNoticed() {
   const { month } = useShell();
   const { duplicates, transactions } = useData();
-  const { isCurrent, budgets, C, P, prevYm } = useSummary();
+  const { isCurrent, budgets, C, P, prevYm, freeAfterPlan, cardsPlanned, tight: tightPay } = useSummary();
   const obligations = useObligations(month);
   const fmt = useFmt();
   const [hidden, setHidden] = useState(false);
@@ -112,6 +112,14 @@ export function BolsiNoticed() {
       color: d <= 1 ? "var(--red)" : "var(--amb)",
     });
   }
+  // Todo el excedente va a tarjetas (y la reserva del día a día ya está contemplada).
+  if (notes.length < 3 && cardsPlanned > 0 && Math.abs(freeAfterPlan) < 1 && !tightPay.isShort)
+    notes.push({
+      icon: "credit_card",
+      text: "Este mes destinás todo tu excedente a pagar la tarjeta. Tu reserva para los gastos diarios está contemplada.",
+      href: VIEWS.plan.href,
+      color: "var(--acc)",
+    });
   if (!notes.length) return null;
 
   return (

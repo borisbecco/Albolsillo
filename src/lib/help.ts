@@ -114,7 +114,7 @@ export const HELP: HelpTopic[] = [
       ],
       [
         "¿Cómo funcionan las compras en dólares con tarjeta?",
-        "Cargá el gasto en US$ y elegí la tarjeta: va al saldo en dólares del resumen, en un pago. Para el plan y los reportes lo convertimos al dólar del día. Al pagar, elegí Dólares y la cuenta en dólares de la que sale.",
+        "Cargá el gasto en US$ y elegí la tarjeta: va al saldo en dólares del resumen, en un pago. Para el plan y el análisis lo convertimos al dólar del día. Al pagar, elegí Dólares y la cuenta en dólares de la que sale.",
       ],
       [
         "¿Qué pasa si borro una compra en cuotas?",

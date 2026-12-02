@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { formatMoney, maskAmountEvent, parseAmount, toDecimal, toInput, type Currency } from "@/lib/money";
-import { MONTH_FULL, MONTH_SHORT } from "@/lib/month";
+import { MONTH_FULL, MONTH_SHORT, todayAR } from "@/lib/month";
 import { EMPTY } from "@/lib/nav";
 import type { AccountDto } from "@/lib/dto";
 import { useData } from "@/components/data/DataContext";
@@ -354,7 +354,18 @@ function Reconcile({ account }: { account: AccountDto }) {
   const real = parseAmount(text);
   const diff = real - bal;
   const at = account.reconciled_at ? new Date(account.reconciled_at) : null;
+  // Días entre la conciliación y hoy, contados en fechas de Argentina.
+  const days = account.reconciled_at ? Math.round((Date.parse(`${todayAR()}T00:00:00Z`) - Date.parse(`${todayAR(new Date(account.reconciled_at))}T00:00:00Z`)) / 86_400_000) : null;
   const atLabel = at ? `${at.getDate()} ${MONTH_SHORT[at.getMonth()]}` : "";
+  // Cuándo se revisó por última vez: un saldo de hace semanas puede no ser el real.
+  const status =
+    days === null
+      ? { icon: "help", text: "Nunca conciliada", color: "var(--amb)" }
+      : days === 0
+        ? { icon: "verified", text: "Conciliada hoy", color: "var(--pos)" }
+        : days <= 30
+          ? { icon: "verified", text: `Conciliada el ${atLabel} · hace ${days} ${days === 1 ? "día" : "días"}`, color: "var(--pos)" }
+          : { icon: "schedule", text: `Conciliada el ${atLabel} · hace ${days} días`, color: "var(--amb)" };
 
   const save = async () => {
     if (!text.trim()) return flash("Escribí el saldo real", "alerta");
@@ -374,8 +385,11 @@ function Reconcile({ account }: { account: AccountDto }) {
         </div>
       )}
       <div className={a.reconLine}>
-        <span className={a.reconStatus} style={{ visibility: at ? "visible" : "hidden" }}>
-          <span className="material-symbols-rounded">verified</span>Conciliado el {atLabel}
+        <span className={a.reconStatus} title="Conciliar es comparar el saldo con el de tu banco o billetera">
+          <span className="material-symbols-rounded" style={{ color: status.color }}>
+            {status.icon}
+          </span>
+          {status.text}
         </span>
         <button className={a.reconLink} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           Conciliar saldo

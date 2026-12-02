@@ -30,8 +30,8 @@ run("Inicio y Proyección", async ({ check, ctx }) => {
   await page.waitForTimeout(1000);
   const main = () => page.locator("main[class*=main]").innerText();
   let t = await main();
-  check("número de fin de mes", /Te (queda|va a faltar) a fin de mes/.test(t) && !t.includes("Si seguís así"));
-  check("debajo: Entró, Gastaste, Falta pagar y Reserva", ["Entró", "Gastaste", "Falta pagar", "Reserva del día a día"].every((x) => t.includes(x)));
+  check("número de fin de mes (después del plan)", /Te (queda libre|va a faltar) a fin de mes/.test(t) && t.includes("Después de tus gastos y pagos planificados") && !t.includes("Si seguís así"));
+  check("debajo: Entró, Gastaste, Pagos planificados y Reserva", ["Entró", "Gastaste", "Pagos planificados", "Reserva del día a día"].every((x) => t.includes(x)));
   check("Tu situación", t.includes("Tenés en cuentas") && t.includes("Debés en tarjetas y préstamos"));
   check("Bolsi notó el duplicado", t.includes("Bolsi notó") && t.includes("Hay un movimiento que parece duplicado"));
   check(

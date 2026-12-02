@@ -25,7 +25,7 @@ export function Home() {
   );
 }
 
-/** Orden del handoff v16: Hero → Tu situación → Bolsi notó → no alcanza → Mis tarjetas | Dólar + Qué tenés que pagar → En qué gastaste | Últimos movimientos. */
+/** Orden del handoff v16 (con la revisión de diseño): Hero → Tu situación → Bolsi notó → no alcanza → Mis tarjetas + Dólar | Qué tenés que pagar → En qué gastaste | Últimos movimientos. */
 function Dashboard() {
   return (
     <div className={h.wrap}>
@@ -36,12 +36,13 @@ function Dashboard() {
       <KpiCards />
       <BolsiNoticed />
       <TightBanner />
+      {/* Mis tarjetas con el dólar debajo (sin hueco); los vencimientos, al lado y con más peso. */}
       <div className={h.row2}>
-        <CardsCarousel />
         <div className={h.stack}>
+          <CardsCarousel />
           <FxCard />
-          <PayList />
         </div>
+        <PayList />
       </div>
       <div className={h.rowAuto}>
         <DistPanel />

@@ -27,6 +27,8 @@ run("Recurrentes y presupuesto", async ({ check, ctx }) => {
 
   await page.goto(BASE + "/presupuesto");
   await page.waitForSelector("text=Viajes");
+  // En la compu abre en vista compacta: se pasa a tarjetas para ver el detalle.
+  await page.click("[role=group][aria-label=Vista] button:has-text('Tarjetas')");
   const card = page.locator("section", { has: page.locator("strong:text-is('Viajes')") }).last();
   const ct = await card.innerText();
   check("Viajes sin límite", ct.includes("Sin límite") && !ct.includes("100%") && !ct.includes("Excedido"), ct.replace(/\n/g, " | "));

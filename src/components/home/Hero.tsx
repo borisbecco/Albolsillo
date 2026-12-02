@@ -13,6 +13,14 @@ const CW = 600;
 const CH = 200;
 const f1 = (n: number) => n.toFixed(1);
 
+/** Monto corto para el eje: "$ 1,2 M", "$ 850 mil". */
+const compact = (v: number, cur: "ARS" | "USD") => {
+  const sym = cur === "USD" ? "US$" : "$";
+  if (v >= 1e6) return `${sym} ${(v / 1e6).toFixed(1).replace(".", ",").replace(",0", "")} M`;
+  if (v >= 1e3) return `${sym} ${Math.round(v / 1e3)} mil`;
+  return `${sym} ${Math.round(v)}`;
+};
+
 /** Curva suave (Catmull-Rom → Bézier), igual que el prototipo. */
 function smooth(p: [number, number][]) {
   return p
@@ -46,16 +54,17 @@ function cumulative(txs: TxLike[], ym: string, days: number, toArs: (n: number, 
 export function Hero() {
   const { month, months, setMonth, user } = useShell();
   const { transactions, toDisplay } = useData();
-  const { S, P, isCurrent, prevYm, pendingFixed, reserve, income, endOfMonth, toArs } = useSummary();
+  const { S, P, isCurrent, prevYm, pendingFixed, reserve, income, freeAfterPlan, plannedPayments, plan, toArs } = useSummary();
   const cur = user.display_currency;
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), cur);
   const mIdx = months.indexOf(month);
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
   const pName = MONTH_FULL[Number(prevYm.slice(5)) - 1].toLowerCase();
   const mS = MONTH_SHORT[Number(month.slice(5)) - 1];
-  // Mes actual: lo que queda a fin de mes. Meses anteriores: ingresos − gastos.
-  const bal = toDisplay(isCurrent ? endOfMonth : S.inc - S.out, "ARS");
-  const label = isCurrent ? (bal < 0 ? "Te va a faltar a fin de mes" : "Te queda a fin de mes") : `${bal < 0 ? "Gastaste de más en" : "Te quedaron en"} ${mName}`;
+  // Mes actual: lo que queda libre después de gastos, fijos, reserva y el plan de pagos de tarjetas.
+  // Meses anteriores: ingresos − gastos.
+  const bal = toDisplay(isCurrent ? freeAfterPlan : S.inc - S.out, "ARS");
+  const label = isCurrent ? (bal < 0 ? "Te va a faltar a fin de mes" : "Te queda libre a fin de mes") : `${bal < 0 ? "Gastaste de más en" : "Te quedaron en"} ${mName}`;
   // Lo que se espera cobrar (sueldo del registro inicial) y todavía no se cargó.
   const toCollect = isCurrent ? Math.max(0, income - S.inc) : 0;
 
@@ -85,6 +94,11 @@ export function Hero() {
       dotT: `${(gl[1] / CH) * 100}%`,
       endT: `${(endY / CH) * 100}%`,
       incT: `${(incY / CH) * 100}%`,
+      // Dos referencias de monto (a un tercio y dos tercios); se omite la que caería sobre la línea de ingresos.
+      ticks: [1, 2]
+        .map((q) => (gMax / 1.12) * (q / 3))
+        .filter((v) => !S.inc || Math.abs(v - S.inc) > gMax * 0.1)
+        .map((v) => ({ v, top: `${((CH - (v / gMax) * CH) / CH) * 100}%` })),
       hasProj,
       projEnd,
       projColor: !S.inc ? "var(--fg)" : over ? "var(--red)" : "var(--pos)",
@@ -114,6 +128,7 @@ export function Hero() {
         </button>
       </div>
       <div className={h.heroLabel}>{label}</div>
+      {isCurrent && <div className={h.heroNote}>Después de tus gastos y pagos planificados</div>}
       <div className={h.heroStats}>
         <span>
           Entró <strong>{fmt(S.inc)}</strong>
@@ -128,8 +143,13 @@ export function Hero() {
         </span>
         {isCurrent && (
           <>
-            <span>
-              Falta pagar <strong>{fmt(pendingFixed)}</strong>
+            {plan.paid > 0 && (
+              <span>
+                Pagaste de tarjetas <strong>{fmt(plan.paid)}</strong>
+              </span>
+            )}
+            <span title={`Gastos fijos y cuotas que faltan (${fmt(pendingFixed)}) y lo que el plan destina a tarjetas (${fmt(plannedPayments - pendingFixed)})`}>
+              Pagos planificados <strong>{fmt(plannedPayments)}</strong>
             </span>
             <span title="Lo que te queda del presupuesto de las categorías del día a día (súper, transporte, salidas)">
               Reserva del día a día <strong>{fmt(reserve)}</strong>
@@ -139,6 +159,11 @@ export function Hero() {
       </div>
 
       <div className={h.chart} role="img" aria-label={chartLabel}>
+        {evo.ticks.map((t) => (
+          <span key={t.top} className={h.yTick} style={{ top: t.top }}>
+            {compact(toDisplay(t.v, "ARS"), cur)}
+          </span>
+        ))}
         <svg viewBox={`0 0 ${CW} ${CH}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="gHero" x1="0" y1="0" x2="0" y2="1">

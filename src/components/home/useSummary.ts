@@ -83,10 +83,15 @@ export function useSummary() {
       pendingFixed,
     };
     const tight = computeTight({ ...tightInput, amount: null });
-    // "Te queda a fin de mes": ingresos − gastado − fijos pendientes − reserva del día a día (igual que Proyección).
+    // Antes del plan: ingresos − gastado − fijos pendientes − reserva del día a día (lo que queda para tarjetas).
     const endOfMonth = income - C.out - pendingFixed - reserve;
+    // "Te queda libre a fin de mes": además, lo ya pagado y lo que el plan destina a tarjetas (si no alcanza
+    // para los mínimos, el faltante sale negativo).
+    const cardsPlanned = Math.max(plan.cardsTotal, plan.mins);
+    const freeAfterPlan = endOfMonth - plan.paid - cardsPlanned;
+    const plannedPayments = pendingFixed + cardsPlanned;
 
-    return { toArs, isCurrent, budgets, tightInput, tight, endOfMonth, availNet, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
+    return { toArs, isCurrent, budgets, tightInput, tight, endOfMonth, freeAfterPlan, plannedPayments, cardsPlanned, availNet, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
     // customCategories: la lista de categorías cambia al crear una propia.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, months, user, transactions, bills, cards, loans, isBillPaid, rate, budgetFor, customCategories]);

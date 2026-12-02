@@ -173,10 +173,20 @@
   overflow: hidden;
 }
 
+.cbar {
+  display: flex;
+}
+
 .cbar span {
   display: block;
   height: 100%;
   border-radius: 4px;
+}
+
+/* Comprometido: gastos fijos sin pagar todavía, a rayas a continuación de lo gastado */
+.cbar .cbarCommitted {
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--mut) 45%, transparent) 0 3px, transparent 3px 6px);
 }
 
 .cpct {
@@ -460,4 +470,10 @@
   .newCatRow {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.kpiSub,
+.committed {
+  color: var(--mut);
+  font-size: 12px;
 }

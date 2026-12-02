@@ -18,18 +18,23 @@ const joinNames = (l: string[]) => (l.length < 2 ? (l[0] ?? "") : `${l.slice(0, 
 /** Presupuesto del mes: límite por categoría (editable), gastado y restante. */
 export function BudgetView() {
   const { month, isPastMonth, flash } = useShell();
-  const { transactions, budgetFor, saveBudget, rate, deleteCategory } = useData();
+  const { transactions, budgetFor, saveBudget, rate, deleteCategory, bills, isBillPaid } = useData();
   const removeCategory = async (id: string, name: string) => {
     if (await deleteCategory(id)) flash(`Borramos ${name}`);
   };
-  const totals = monthTotals(transactions, month, (n, c) => (c === "USD" ? (rate ? n * rate : 0) : n));
+  const toArs = (n: number, c: "ARS" | "USD") => (c === "USD" ? (rate ? n * rate : 0) : n);
+  const totals = monthTotals(transactions, month, toArs);
+  // Comprometido: gastos fijos de este mes que todavía no pagaste (no son gasto todavía, pero ya están previstos).
+  const committedBy: Record<string, number> = {};
+  if (!isPastMonth)
+    for (const bl of bills) if (!isBillPaid(bl.id, month)) committedBy[bl.category_id] = (committedBy[bl.category_id] ?? 0) + toArs(Number(bl.amount), bl.currency);
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
 
   // Primero las que están más cerca del límite; las que no tienen límite, al final.
   const rows = CATEGORIES.filter((c) => c.type === "out" && c.id !== "prestamo")
     .map((c) => {
       const { amount, custom: ownLimit } = budgetFor(month, c.id);
-      return { ...c, limit: amount, ownLimit, spent: totals.byCat[c.id] ?? 0 };
+      return { ...c, limit: amount, ownLimit, spent: totals.byCat[c.id] ?? 0, committed: committedBy[c.id] ?? 0 };
     })
     .sort((a, b) => (b.limit ? b.spent / b.limit : -1) - (a.limit ? a.spent / a.limit : -1));
   // Alertas: solo categorías variables (las fijas llegan al 100% siempre).
@@ -45,9 +50,11 @@ export function BudgetView() {
 
   const [view, setView] = useState<"cards" | "compact">(() => {
     try {
-      return localStorage.getItem(VIEW_KEY) === "compact" ? "compact" : "cards";
+      const saved = localStorage.getItem(VIEW_KEY);
+      if (saved === "compact" || saved === "cards") return saved;
+      return window.matchMedia("(min-width: 760px)").matches ? "compact" : "cards";
     } catch {
-      return "cards";
+      return "compact";
     }
   });
   const pickView = (v: "cards" | "compact") => {
@@ -58,6 +65,7 @@ export function BudgetView() {
   };
   const budgeted = rows.reduce((s, r) => s + r.limit, 0);
   const spent = rows.reduce((s, r) => s + r.spent, 0);
+  const committed = rows.reduce((s, r) => s + r.committed, 0);
   // Lo que queda solo cuenta las categorías con límite (las que no tienen no se pueden "pasar").
   const left = rows.filter((r) => r.limit > 0).reduce((s, r) => s + r.limit - r.spent, 0);
 
@@ -71,6 +79,7 @@ export function BudgetView() {
         <div className={b.kpi}>
           <span>Gastado en {mName}</span>
           <strong>{formatMoney(spent, "ARS")}</strong>
+          {committed > 0 && <small className={b.kpiSub}>+ {formatMoney(committed, "ARS")} comprometido</small>}
         </div>
         <div className={b.kpi}>
           <span>Restante</span>
@@ -105,6 +114,7 @@ export function BudgetView() {
           {rows.map((r) => {
             const noLimit = !r.limit;
             const p = noLimit ? 0 : r.spent / r.limit;
+            const pc = noLimit ? 0 : r.committed / r.limit;
             const color = noLimit ? "var(--mut)" : p >= 1 ? "var(--red)" : p >= 0.8 ? "var(--amb)" : "var(--acc)";
             return (
               <div key={r.id} className={b.crow}>
@@ -113,10 +123,14 @@ export function BudgetView() {
                 </span>
                 <span className={b.cname}>
                   <strong>{r.name}</strong>
-                  <span>{noLimit ? `${formatMoney(r.spent, "ARS")} · sin límite` : `${formatMoney(r.spent, "ARS")} de ${formatMoney(r.limit, "ARS")}`}</span>
+                  <span>
+                    {noLimit ? `${formatMoney(r.spent, "ARS")} · sin límite` : `${formatMoney(r.spent, "ARS")} de ${formatMoney(r.limit, "ARS")}`}
+                    {r.committed > 0 && ` · ${formatMoney(r.committed, "ARS")} por pagar`}
+                  </span>
                 </span>
-                <span className={b.cbar}>
+                <span className={b.cbar} title={r.committed > 0 ? `Gastado ${formatMoney(r.spent, "ARS")} · comprometido ${formatMoney(r.committed, "ARS")}` : undefined}>
                   <span style={{ width: `${Math.min(100, p * 100)}%`, background: color }} />
+                  {pc > 0 && <span className={b.cbarCommitted} style={{ width: `${Math.max(0, Math.min(100 - p * 100, pc * 100))}%` }} />}
                 </span>
                 <span className={b.cpct} style={{ color }}>
                   {noLimit ? "—" : `${Math.round(p * 100)}%`}
@@ -138,7 +152,8 @@ export function BudgetView() {
         </div>
       )}
 
-      <div className={b.grid} hidden={view !== "cards"}>
+      {view === "cards" && (
+      <div className={b.grid}>
         {rows.map((r) => {
           // Sin límite: se muestra lo gastado, sin porcentaje ni alarma.
           const noLimit = !r.limit;
@@ -172,6 +187,7 @@ export function BudgetView() {
               <div className={b.info}>
                 <strong>{r.name}</strong>
                 <span className={b.spent}>{formatMoney(r.spent, "ARS")}</span>
+                {r.committed > 0 && <span className={b.committed}>+ {formatMoney(r.committed, "ARS")} por pagar</span>}
                 <span style={{ color: !noLimit && rest < 0 ? "var(--red)" : "var(--mut)" }}>
                   {noLimit ? "Poné un límite si querés controlarla" : rest < 0 ? `Excedido ${formatMoney(-rest, "ARS")}` : `Quedan ${formatMoney(rest, "ARS")}`}
                 </span>
@@ -196,6 +212,7 @@ export function BudgetView() {
           );
         })}
       </div>
+      )}
 
       {!isPastMonth && <NewCategory />}
     </div>

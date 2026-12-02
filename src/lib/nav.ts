@@ -18,7 +18,7 @@ export const VIEWS: Record<ViewId, View> = {
   shared: { id: "shared", label: "Compartidos", icon: "group", href: "/compartidos" },
   debts: { id: "debts", label: "Mis obligaciones", icon: "credit_card", href: "/deudas" },
   cal: { id: "cal", label: "Vencimientos", icon: "calendar_month", href: "/vencimientos" },
-  rep: { id: "rep", label: "Reportes", icon: "bar_chart", href: "/reportes" },
+  rep: { id: "rep", label: "Análisis", icon: "bar_chart", href: "/reportes" },
 };
 
 export const GROUPS: Group[] = [
@@ -115,7 +115,7 @@ export const EMPTY: Partial<Record<ViewId, EmptyCopy>> = {
   },
   rep: {
     icon: "bar_chart",
-    title: "Tus reportes se arman solos",
+    title: "Tu análisis se arma solo",
     text: "Cuando tengas movimientos cargados vas a ver en qué gastás, cómo viene tu ahorro y cuánto le gana tu gasto a la inflación.",
     cta: { label: "Cargar movimiento", icon: "add", action: "newTx" },
   },
