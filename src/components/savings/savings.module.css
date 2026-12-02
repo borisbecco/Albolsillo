@@ -394,7 +394,7 @@ select.input {
 .seg button[aria-pressed="true"] {
   background: var(--acc);
   color: var(--onacc);
-  box-shadow: 0 6px 18px -6px var(--acc);
+  box-shadow: none;
 }
 
 .simOut {
@@ -541,7 +541,7 @@ select.input {
   height: 100%;
   background: linear-gradient(90deg, var(--deep), var(--acc2));
   border-radius: 4px;
-  box-shadow: 0 0 10px -2px var(--acc);
+  box-shadow: none;
 }
 
 .invFoot {

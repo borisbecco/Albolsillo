@@ -177,7 +177,7 @@ export function BudgetView() {
                     cy="60"
                     r="52"
                     className={b.bar}
-                    style={{ stroke: color, strokeDasharray: `${(Math.min(1, p) * RING).toFixed(1)} ${RING}`, filter: `drop-shadow(0 0 6px ${color})` }}
+                    style={{ stroke: color, strokeDasharray: `${(Math.min(1, p) * RING).toFixed(1)} ${RING}` }}
                   />
                 </svg>
                 <span className={`${b.icon} material-symbols-rounded`} style={{ color: catColor(r.id) }}>

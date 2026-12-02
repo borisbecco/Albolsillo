@@ -39,7 +39,8 @@ export function ReportsView() {
 
     const hist = months.map((ym) => {
       const t = monthTotals(transactions, ym, toArs);
-      return { ym, inc: t.inc, out: ym === nowYm ? t.out + pendingFixed : t.out, rawOut: t.out, byCat: t.byCat };
+      // out = gastos realizados; committed = fijos del mes actual que todavía no pagaste (se muestran aparte).
+      return { ym, inc: t.inc, out: t.out, committed: ym === nowYm ? pendingFixed : 0, rawOut: t.out, byCat: t.byCat };
     });
     return { toArs, ipcOf, factor, hist };
   }, [transactions, bills, isBillPaid, ipc, rate, months, nowYm]);
@@ -55,15 +56,17 @@ export function ReportsView() {
 
   // Balance y ahorro del mes elegido
   const bal = (sel.inc - sel.rawOut) * k(month);
-  const saveRate = sel.inc ? (sel.inc - sel.out) / sel.inc : 0;
+  // Para el ahorro del mes se cuenta también lo comprometido (lo que falta pagar).
+  const selProj = sel.out + sel.committed;
+  const saveRate = sel.inc ? (sel.inc - selProj) / sel.inc : 0;
   const fixed = Object.entries(sel.byCat)
     .filter(([id]) => CATEGORY_BY_ID[id]?.kind === "fix")
     .reduce((s, [, v]) => s + v, 0);
   const fixP = sel.rawOut ? fixed / sel.rawOut : 0;
 
   // Barras de 6 meses
-  const histK = hist.map((h) => ({ ...h, inc: h.inc * k(h.ym), out: h.out * k(h.ym) }));
-  const hmax = Math.max(1, ...histK.flatMap((h) => [h.inc, h.out]));
+  const histK = hist.map((h) => ({ ...h, inc: h.inc * k(h.ym), out: h.out * k(h.ym), committed: h.committed * k(h.ym) }));
+  const hmax = Math.max(1, ...histK.flatMap((h) => [h.inc, h.out + h.committed]));
   const net = histK.reduce((s, h) => s + h.inc - h.out, 0);
 
   // Por categoría
@@ -96,7 +99,7 @@ export function ReportsView() {
   const topMax = top[0]?.total || 1;
 
   // Inflación y tu gasto
-  const first = hist[0];
+  const first = hist.find((h) => h.out > 0) ?? hist[0];
   const last = hist[hist.length - 1];
   const nomCh = first.out ? last.out / first.out - 1 : 0;
   const cumInf = factor(first.ym) - 1;
@@ -125,16 +128,16 @@ export function ReportsView() {
       href: `${VIEWS.mov.href}?cat=${topVar[0]}`,
     });
   if (sel.inc > 0) {
-    const rate10 = (sel.inc - sel.out) / sel.inc;
+    const rate10 = (sel.inc - selProj) / sel.inc;
     tips.push(
       rate10 < 0.1
         ? {
-            text: `Estás ahorrando el ${Math.round(rate10 * 100)}% de lo que entra. Para llegar al 10% tendrías que gastar ${fmt(sel.inc * 0.1 - (sel.inc - sel.out))} menos.`,
+            text: `Estás ahorrando el ${Math.round(rate10 * 100)}% de lo que entra. Para llegar al 10% tendrías que gastar ${fmt(sel.inc * 0.1 - (sel.inc - selProj))} menos.`,
             cta: "Ajustar presupuesto",
             href: VIEWS.budget.href,
           }
         : {
-            text: `Ahorrás el ${Math.round(rate10 * 100)}% de lo que entra (${fmt(sel.inc - sel.out)}). Pasalo a una meta para que no se diluya en otros gastos.`,
+            text: `Ahorrás el ${Math.round(rate10 * 100)}% de lo que entra (${fmt(sel.inc - selProj)}). Pasalo a una meta para que no se diluya en otros gastos.`,
             cta: "Ir a metas",
             href: VIEWS.goals.href,
           },
@@ -241,13 +244,19 @@ export function ReportsView() {
             </strong>
             <div className={r.legend}>
               <span>
-                <i style={{ background: "var(--acc)", boxShadow: "0 0 8px var(--acc)" }} />
+                <i style={{ background: "var(--acc)" }} />
                 Ingresos
               </span>
               <span>
                 <i style={{ background: "var(--red)" }} />
                 Gastos
               </span>
+              {hist.some((h) => h.committed > 0) && (
+                <span>
+                  <i className={r.committedKey} />
+                  Comprometido
+                </span>
+              )}
             </div>
           </div>
           {hist.filter((h) => h.inc > 0 || h.rawOut > 0).length < 2 && (
@@ -265,12 +274,15 @@ export function ReportsView() {
                   key={h.ym}
                   className={r.barCol}
                   data-on={on}
-                  title={`${nm} · ingresos ${fmt(h.inc)} · gastos ${fmt(h.out)}`}
+                  title={`${nm} · ingresos ${fmt(h.inc)} · gastos ${fmt(h.out)}${h.committed ? ` · comprometido ${fmt(h.committed)}` : ""}`}
                   onClick={() => setMonth(h.ym)}
                 >
                   <div className={r.barPair}>
                     <div className={r.inBar} style={{ height: `${(h.inc / hmax) * 100}%` }} />
-                    <div className={r.outBar} style={{ height: `${(h.out / hmax) * 100}%` }} />
+                    <div className={r.outStack}>
+                      {h.committed > 0 && <div className={r.committedBar} style={{ height: `${(h.committed / hmax) * 100}%` }} />}
+                      <div className={r.outBar} style={{ height: `${(h.out / hmax) * 100}%` }} />
+                    </div>
                   </div>
                   <span>{nm.slice(0, 3)}</span>
                 </button>
@@ -295,7 +307,7 @@ export function ReportsView() {
             <div className={r.catList}>
               {cats.map(([id, v]) => (
                 <div key={id} className={r.catItem}>
-                  <i style={{ background: catColor(id), boxShadow: `0 0 8px ${catColor(id)}` }} />
+                  <i style={{ background: catColor(id) }} />
                   <span className={r.catName}>{CATEGORY_BY_ID[id]?.name ?? id}</span>
                   <span className={r.dim}>{Math.round((v / total) * 100)}%</span>
                   <span className={r.catAmount}>{fmt(v * k(month))}</span>
@@ -348,8 +360,15 @@ export function ReportsView() {
           </div>
         </div>
         <div className={r.summary}>
-          Entre {MONTH_FULL[Number(first.ym.slice(5)) - 1].toLowerCase()} y {curName} tu gasto mensual pasó de {fmt(first.out)} a {fmt(last.out)} ({pctS(nomCh)}). Con una inflación
-          acumulada de {pctS(cumInf)}, en términos reales {realCh >= 0 ? "aumentó" : "bajó"} {pctS(realCh).replace(/^[+−]/, "")}.
+          {first.out > 0 && first.ym !== last.ym ? (
+            <>
+              Entre {MONTH_FULL[Number(first.ym.slice(5)) - 1].toLowerCase()} y {curName} tu gasto mensual pasó de {fmt(first.out)} a {fmt(last.out)} ({pctS(nomCh)}). Con una inflación
+              acumulada de {pctS(cumInf)}, en términos reales {realCh >= 0 ? "aumentó" : "bajó"} {pctS(realCh).replace(/^[+−]/, "")}.
+            </>
+          ) : (
+            <>Todavía no hay un mes anterior con gastos para comparar. Cuando lo haya, vas a ver cuánto cambió tu gasto frente a la inflación.</>
+          )}
+          {last.committed > 0 && <> En {curName} faltan pagar {fmt(last.committed)} de gastos fijos: no están sumados como gasto.</>}
         </div>
         <div className={r.table}>
           <span className={r.th}>Mes</span>
@@ -365,7 +384,10 @@ export function ReportsView() {
                   {x.value.toFixed(1).replace(".", ",")}
                   <small style={{ color: x.official ? "var(--pos)" : "var(--amb)" }}>{x.official ? "INDEC" : "Estimado"}</small>
                 </span>
-                <span className={r.right}>{fmt(h.out)}</span>
+                <span className={r.right}>
+                  {fmt(h.out)}
+                  {h.committed > 0 && <small className={r.committedNote}>+ {fmt(h.committed)} comprometido</small>}
+                </span>
                 <span className={r.right} style={{ fontWeight: 600 }}>
                   {fmt(h.out * factor(h.ym))}
                 </span>

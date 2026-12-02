@@ -76,7 +76,7 @@
 .sideItem[aria-current="page"] .sideIcon {
   background: var(--acc);
   color: var(--onacc);
-  box-shadow: 0 8px 22px -8px var(--acc);
+  box-shadow: none;
 }
 
 .spacer {
@@ -152,7 +152,7 @@
   padding: 2px;
   background: conic-gradient(from 200deg, var(--acc), var(--red), var(--acc));
   flex: none;
-  box-shadow: 0 0 22px -6px var(--acc);
+  box-shadow: none;
 }
 
 .ringInner {
@@ -382,7 +382,7 @@
   background: var(--acc);
   color: var(--onacc);
   border-color: transparent;
-  box-shadow: 0 8px 22px -10px var(--acc);
+  box-shadow: none;
 }
 
 /* ─── Botón flotante (desktop) ─── */
@@ -616,7 +616,7 @@
 
 .sideInd {
   border-radius: 12px;
-  box-shadow: 0 8px 22px -8px var(--acc);
+  box-shadow: none;
 }
 
 .sideItem[aria-current="page"] .sideIcon {
@@ -632,7 +632,7 @@
 .pillInd {
   z-index: 1;
   border-radius: var(--r-pill);
-  box-shadow: 0 8px 22px -10px var(--acc);
+  box-shadow: none;
 }
 
 .pillIn {

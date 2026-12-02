@@ -165,13 +165,11 @@
 .curLine {
   stroke: var(--acc);
   stroke-width: 2.5;
-  filter: drop-shadow(0 0 8px var(--acc));
 }
 
 .prevLine {
   stroke: var(--red);
   stroke-width: 2;
-  filter: drop-shadow(0 0 6px var(--red));
 }
 
 .prevDot,
@@ -193,7 +191,7 @@
   height: 14px;
   margin: -7px 0 0 -7px;
   border: 2px solid var(--acc);
-  box-shadow: 0 0 14px var(--acc);
+  box-shadow: none;
 }
 
 .curRule {
@@ -539,7 +537,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: 0 0 40px -12px var(--acc);
+  box-shadow: none;
 }
 
 .donutHole {
@@ -667,7 +665,7 @@
 .tabs button[aria-selected="true"] {
   background: var(--acc);
   color: var(--onacc);
-  box-shadow: 0 6px 18px -6px var(--acc);
+  box-shadow: none;
 }
 
 .tabBadge {
@@ -1244,7 +1242,7 @@ select.salaryInput {
   bottom: 0;
   border-radius: 4px;
   background: var(--acc);
-  box-shadow: 0 0 10px var(--acc);
+  box-shadow: none;
   transition: width 0.4s;
 }
 

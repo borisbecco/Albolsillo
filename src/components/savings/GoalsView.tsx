@@ -146,7 +146,7 @@ function GoalCard({ goal, hue, monthsLeft: ml, need, left }: { goal: GoalDto; hu
       <div className={s.goalRing}>
         <svg viewBox="0 0 120 120" aria-hidden>
           <circle cx="60" cy="60" r="52" className={s.track} />
-          <circle cx="60" cy="60" r="52" className={s.bar} style={{ stroke: col, strokeDasharray: `${(Math.min(1, p) * RING).toFixed(1)} ${RING}`, filter: `drop-shadow(0 0 6px ${col})` }} />
+          <circle cx="60" cy="60" r="52" className={s.bar} style={{ stroke: col, strokeDasharray: `${(Math.min(1, p) * RING).toFixed(1)} ${RING}` }} />
         </svg>
         <div className={s.goalCenter}>
           <span className="material-symbols-rounded" style={{ background: `oklch(0.72 0.15 ${hue} / .16)`, color: col }}>

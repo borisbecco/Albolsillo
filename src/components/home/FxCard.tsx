@@ -26,7 +26,7 @@ export function FxCard() {
       <div className={h.blockHead}>
         <span className={h.blockTitle}>Dólar hoy</span>
         <span className={h.fxStatus} title={updated ? `Actualizado ${updated.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}` : undefined}>
-          <i style={{ background: live ? "var(--pos)" : "var(--dim)", boxShadow: live ? "0 0 8px var(--pos)" : "none" }} />
+          <i style={{ background: live ? "var(--pos)" : "var(--dim)" }} />
           {!fx ? "Cargando…" : live ? "En vivo" : `Sin conexión${updated ? ` · ${updated.toLocaleDateString("es-AR", { day: "numeric", month: "short" })}` : ""}`}
         </span>
       </div>

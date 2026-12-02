@@ -97,12 +97,12 @@
 
 .typeSeg button[data-v="out"][aria-pressed="true"] {
   background: var(--red);
-  box-shadow: 0 6px 18px -6px var(--red);
+  box-shadow: none;
 }
 
 .typeSeg button[data-v="in"][aria-pressed="true"] {
   background: var(--pos);
-  box-shadow: 0 6px 18px -6px var(--pos);
+  box-shadow: none;
 }
 
 .close {
@@ -388,7 +388,7 @@
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 12px 30px -10px var(--acc);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -491,7 +491,7 @@
   color: var(--onacc);
   cursor: pointer;
   font-weight: 600;
-  box-shadow: 0 10px 28px -10px var(--acc);
+  box-shadow: none;
 }
 
 .primary:hover {

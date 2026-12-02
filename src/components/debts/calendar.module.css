@@ -85,7 +85,7 @@
 .num[data-today="true"] {
   background: var(--acc);
   color: var(--onacc);
-  box-shadow: 0 0 14px -2px var(--acc);
+  box-shadow: none;
 }
 
 .event {

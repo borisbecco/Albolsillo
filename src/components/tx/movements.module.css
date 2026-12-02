@@ -73,7 +73,7 @@
 .typeSeg button[aria-pressed="true"] {
   background: var(--acc);
   color: var(--onacc);
-  box-shadow: 0 6px 18px -6px var(--acc);
+  box-shadow: none;
 }
 
 .accFilter {

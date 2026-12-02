@@ -65,8 +65,8 @@ export function PlanView() {
       ["Fijos pendientes", pendingFixed, "var(--deep)", "none"],
       ["Reserva variable", reserve, "color-mix(in oklch, var(--acc2) 55%, transparent)", "none"],
       ["Ya pagado a tarjetas", plan.paid, "color-mix(in oklch, var(--acc) 55%, transparent)", "none"],
-      ["Tarjetas", plan.cardsTotal, "var(--acc)", "0 0 16px -2px var(--acc)"],
-      ["Sobrante", plan.leftover, "var(--pos)", "0 0 14px -4px var(--pos)"],
+      ["Tarjetas", plan.cardsTotal, "var(--acc)", "none"],
+      ["Sobrante", plan.leftover, "var(--pos)", "none"],
     ] as const
   ).filter((f) => f[1] > 0);
   const flowTotal = Math.max(income, flow.reduce((s, f) => s + f[1], 0)) || 1;
@@ -223,7 +223,7 @@ export function PlanView() {
                     </div>
                     <div className={p.cover}>
                       <div className={p.coverTrack}>
-                        <div style={{ width: `${cover * 100}%`, background: r.tagColor, boxShadow: `0 0 10px -2px ${r.tagColor}` }} />
+                        <div style={{ width: `${cover * 100}%`, background: r.tagColor }} />
                       </div>
                       <span>{r.done ? "Pagado" : cover >= 1 ? "Saldo completo" : `Cubre ${Math.round(cover * 100)}%`}</span>
                     </div>

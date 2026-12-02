@@ -211,7 +211,7 @@
 .strat[aria-checked="true"] {
   border-color: var(--acc);
   background: color-mix(in oklch, var(--acc) 14%, var(--panel));
-  box-shadow: 0 14px 34px -14px var(--acc);
+  box-shadow: none;
 }
 
 .stratIcon {
@@ -575,7 +575,7 @@
   font-weight: 600;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 24px -10px var(--acc);
+  box-shadow: none;
 }
 
 .goalsBtn:hover {
@@ -604,7 +604,7 @@
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 10px 24px -12px var(--acc);
+  box-shadow: none;
 }
 
 .payCardBtn[data-done="true"] {

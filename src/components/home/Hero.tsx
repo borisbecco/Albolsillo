@@ -203,7 +203,7 @@ export function Hero() {
       </div>
       <div className={h.legend}>
         <span>
-          <i style={{ background: "var(--acc)", boxShadow: "0 0 6px var(--acc)" }} />
+          <i style={{ background: "var(--acc)" }} />
           Gastado · {mName}
         </span>
         {evo.hasProj && (
