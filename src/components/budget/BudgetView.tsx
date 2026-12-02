@@ -284,7 +284,7 @@ function LimitInput({ value, custom, disabled, label, onSave }: { value: number;
     onSave(v);
   };
   return (
-    <label className={b.limit} title={custom ? "Límite propio" : "Límite sugerido"}>
+    <label className={b.limit} data-disabled={disabled || undefined} title={disabled ? undefined : custom ? "Tocá para cambiar tu límite" : "Límite sugerido · tocá para cambiarlo"}>
       Límite $
       <input
         value={text}
@@ -297,6 +297,11 @@ function LimitInput({ value, custom, disabled, label, onSave }: { value: number;
         aria-label={label}
         data-custom={custom}
       />
+      {!disabled && (
+        <span className={`${b.limitEdit} material-symbols-rounded`} aria-hidden>
+          edit
+        </span>
+      )}
     </label>
   );
 }
