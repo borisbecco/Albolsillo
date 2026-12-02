@@ -33,3 +33,11 @@ test("etiqueta de meses", () => {
   assert.equal(monthsLabel({ interest: 0, months: 7, done: true }), "7 meses");
   assert.equal(monthsLabel({ interest: 0, months: 120, done: false }), "Más de 10 años");
 });
+
+test("pagar solo el mínimo con tasas altas no explota (la deuda baja todos los meses)", () => {
+  for (const tna of [79, 120, 200]) {
+    const c = [{ id: "a", balance: 3000000, paid: 0, min: 150000, tna, dueDay: 4 }];
+    const r = debtSim(c, 0, null);
+    assert.ok(r.interest < 3000000 * 3, `TNA ${tna}: interés razonable (${Math.round(r.interest)})`);
+  }
+});

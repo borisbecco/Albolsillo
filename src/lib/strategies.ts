@@ -7,6 +7,8 @@ export type SimCard = { id: string; balance: number; paid: number; min: number; 
 export type SimResult = { interest: number; months: number; done: boolean };
 
 const MAX_MONTHS = 120;
+/** Parte del capital que cubre como mínimo el pago mínimo, además del interés. */
+const MIN_CAPITAL = 0.03;
 
 /** Orden en que cada estrategia reparte lo que sobra después de los mínimos. */
 export function strategyOrder<T extends SimCard>(cards: T[], s: Strategy): T[] {
@@ -16,7 +18,10 @@ export function strategyOrder<T extends SimCard>(cards: T[], s: Strategy): T[] {
   return list.sort((a, b) => a.dueDay - b.dueDay);
 }
 
-/** Simula pagar con `budget` por mes. Cada mes: mínimos (al menos $ 5.000 o el saldo), el resto en orden, después el interés. */
+/**
+ * Simula pagar con `budget` por mes. Cada mes: mínimos (el del resumen, pero nunca menos que el interés más el 3%
+ * del saldo, ni menos de $ 5.000), el resto en orden, después el interés sobre lo que quedó.
+ */
 export function debtSim(cards: SimCard[], budget: number, order: Strategy | null): SimResult {
   const debts = strategyOrder(
     cards.filter((c) => c.balance - c.paid > 0.5),
@@ -29,7 +34,8 @@ export function debtSim(cards: SimCard[], budget: number, order: Strategy | null
     let left = budget;
     for (const d of debts) {
       if (d.b < 0.5) continue;
-      const p = Math.min(d.b, Math.max(d.b * d.ratio, 5000));
+      // El mínimo siempre cubre el interés del mes más una parte del capital (si no, la deuda crecería sin fin).
+      const p = Math.min(d.b, Math.max(d.b * d.ratio, d.b * (d.rate + MIN_CAPITAL), 5000));
       d.b -= p;
       left -= p;
     }
