@@ -135,7 +135,8 @@ export type Data = {
   deleteCard: (id: string) => Promise<boolean>;
   saveBill: (id: string | null, b: BillDraft) => Promise<boolean>;
   deleteBill: (id: string) => Promise<boolean>;
-  payBill: (billId: string, month: string) => Promise<boolean>;
+  /** Marca pagado; si salió de una cuenta, devuelve su nombre (para el aviso). */
+  payBill: (billId: string, month: string) => Promise<boolean | { account: string }>;
   /** Pausa una suscripción este mes (cuenta como resuelta, sin movimiento). */
   pauseBill: (billId: string, month: string) => Promise<boolean>;
   unpayBill: (billId: string, month: string) => Promise<boolean>;

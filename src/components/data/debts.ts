@@ -95,13 +95,15 @@ export function useDebts(core: Core, initial: Bootstrap) {
         setBillPayments((l) => [...l.filter((p) => !(p.bill_id === billId && p.month === month)), { bill_id: billId, month, transaction_id: res.transaction.id }]);
         setTransactions((l) => sortTx([{ ...res.transaction, status: "synced" }, ...l]));
         replaceAccount(res.account);
-        return true;
+        // El gasto fijo queda con esa cuenta para la próxima.
+        if (res.account) setBills((l) => l.map((b) => (b.id === billId ? { ...b, account_id: res.account!.id } : b)));
+        return res.account ? { account: res.account.name } : true;
       } catch (e) {
         fail(e, "No pudimos marcarlo como pagado. Probá de nuevo.");
         return false;
       }
     },
-    [fail, replaceAccount, setTransactions],
+    [fail, replaceAccount, setTransactions, setBills],
   );
 
   /** Pausa una suscripción este mes: cuenta como resuelta, sin movimiento. */

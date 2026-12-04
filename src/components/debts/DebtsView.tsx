@@ -33,7 +33,7 @@ export function DebtsView() {
     setBusyBill(id);
     const ok = paid ? await unpayBill(id, month) : await payBill(id, month);
     setBusyBill(null);
-    if (ok && !paid) flash(`${name} marcado como pagado`, "gasto");
+    if (ok && !paid) flash(typeof ok === "object" ? `${name} pagado: lo descontamos de ${ok.account}` : `${name} marcado como pagado`, "gasto");
   };
 
   const pending = bills.filter((b) => !isBillPaid(b.id, month));

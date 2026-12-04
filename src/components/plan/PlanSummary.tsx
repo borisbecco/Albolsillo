@@ -44,7 +44,8 @@ export function PlanSummary() {
               className={p.payBtn}
               disabled={isPastMonth}
               onClick={async () => {
-                if (await payBill(b.id, month)) flash(`${b.name} marcado como pagado`, "gasto");
+                const r = await payBill(b.id, month);
+                if (r) flash(typeof r === "object" ? `${b.name} pagado: lo descontamos de ${r.account}` : `${b.name} marcado como pagado`, "gasto");
               }}
             >
               Ya lo pagué

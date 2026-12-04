@@ -73,7 +73,7 @@ export function CalendarView() {
         : o.paid
           ? await unpayBill(o.id, month)
           : await payBill(o.id, month);
-    if (ok && !o.paid) flash(`${o.name} marcado como pagado`, "gasto");
+    if (ok && !o.paid) flash(typeof ok === "object" ? `${o.name} pagado: lo descontamos de ${ok.account}` : `${o.name} marcado como pagado`, "gasto");
   };
 
   const row = (o: Obligation, withDate = false) => {

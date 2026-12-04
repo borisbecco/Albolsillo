@@ -10,7 +10,7 @@ import { applyToBalance, toDate } from "@/lib/transactions";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const Body = z.object({ month: Month, today: z.iso.date().optional(), paused: z.boolean().optional() });
+const Body = z.object({ month: Month, today: z.iso.date().optional(), paused: z.boolean().optional(), account_id: z.uuid().optional() });
 
 /**
  * POST /bills/:id/pay { month }: "Marcar como pagado". Crea el pago del mes y un movimiento
@@ -20,7 +20,7 @@ const Body = z.object({ month: Month, today: z.iso.date().optional(), paused: z.
 export const POST = handle(async (req: Request, { params }: Ctx) => {
   const userId = await requireUserId(req);
   const { id } = await params;
-  const { month, today, paused } = await readBody(req, Body);
+  const { month, today, paused, account_id } = await readBody(req, Body);
 
   const result = await prisma.$transaction(async (db) => {
     const bill = await db.bill.findFirst({ where: { id, userId, deletedAt: null } });
@@ -35,7 +35,20 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
         : await db.billPayment.create({ data: { userId, billId: id, month, paused: true } });
       return { payment, tx: null, acc: null };
     }
-    const account = bill.accountId ? await db.account.findFirst({ where: { id: bill.accountId, deletedAt: null } }) : null;
+    // De qué cuenta sale: la elegida, la del gasto fijo o, si no tiene (los de la bienvenida), la del sueldo o la
+    // primera cuenta en esa moneda. Si se paga con tarjeta, va a la tarjeta y no a una cuenta.
+    let account = null;
+    if (!bill.cardId) {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { salaryAccountId: true } });
+      const tryIds = [account_id, bill.accountId, user?.salaryAccountId].filter((x): x is string => !!x);
+      for (const accId of tryIds) {
+        account = await db.account.findFirst({ where: { id: accId, userId, deletedAt: null, currency: bill.currency } });
+        if (account) break;
+      }
+      account ??= await db.account.findFirst({ where: { userId, deletedAt: null, currency: bill.currency }, orderBy: { createdAt: "asc" } });
+      // La próxima vez sale de la misma cuenta.
+      if (account && bill.accountId !== account.id) await db.bill.update({ where: { id: bill.id }, data: { accountId: account.id } });
+    }
     const tx = await db.transaction.create({
       data: {
         userId,
@@ -46,7 +59,7 @@ export const POST = handle(async (req: Request, { params }: Ctx) => {
         amount: bill.amount,
         grossAmount: bill.amount,
         currency: bill.currency,
-        accountId: account && account.currency === bill.currency ? account.id : null,
+        accountId: account?.id ?? null,
         cardId: bill.cardId,
         recurring: true,
         billId: bill.id,
