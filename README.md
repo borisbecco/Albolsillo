@@ -47,9 +47,9 @@ El diseño de referencia (prototipos, modelo de datos, API, mails y marca) está
    (antes de `next start`): si una migración falla, la versión nueva no arranca y queda la anterior. Para aplicarlas
    a mano en producción: `npm run db:deploy:prod`.
 4. Job diario de avisos: un servicio Cron en Railway con horario `0 11 * * *` (8:00 de Argentina) que corra
-   `curl -fsS -X POST "$APP_URL/api/v1/cron/alerts" -H "Authorization: Bearer $CRON_SECRET"`.
+   `curl -fsS --retry 3 --retry-delay 15 --retry-all-errors -X POST "$APP_URL/api/v1/cron/alerts" -H "Authorization: Bearer $CRON_SECRET"`.
 5. Casilla de reenvío: otro servicio Cron con horario `*/5 * * * *` que corra
-   `curl -fsS -X POST "$APP_URL/api/v1/cron/inbox" -H "Authorization: Bearer $CRON_SECRET"`.
+   `curl -fsS --retry 3 --retry-delay 15 --retry-all-errors -X POST "$APP_URL/api/v1/cron/inbox" -H "Authorization: Bearer $CRON_SECRET"`.
    Lee los mails no leídos, crea los gastos detectados y borra los mails.
 
 ## Bases de datos y backups
