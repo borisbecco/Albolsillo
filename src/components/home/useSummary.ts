@@ -14,7 +14,7 @@ import { useShell } from "@/components/shell/ShellContext";
 /** Resumen del mes elegido (S), el anterior (P) y el plan del mes actual. Todo en pesos. */
 export function useSummary() {
   const { month, user, months } = useShell();
-  const { transactions, bills, cards, loans, isBillPaid, rate, budgetFor, customCategories } = useData();
+  const { transactions, bills, cards, loans, isBillPaid, billPaidAmount, rate, budgetFor, customCategories } = useData();
 
   return useMemo(() => {
     const toArs = (n: number, c: Currency) => (c === "USD" ? (rate ? n * rate : 0) : n);
@@ -28,7 +28,9 @@ export function useSummary() {
     const C = isCurrent ? S : monthTotals(transactions, cur, toArs);
 
     // Gastos fijos y cuotas de préstamos todavía no pagados este mes.
-    const pendingBills = bills.filter((b) => !isBillPaid(b.id, cur));
+    // Lo que falta de cada gasto fijo (si pagaste una parte, solo el resto).
+    const leftOf = (b: (typeof bills)[number]) => Math.max(0, Number(b.amount) - billPaidAmount(b.id, cur));
+    const pendingBills = bills.filter((b) => !isBillPaid(b.id, cur) && leftOf(b) > 0.5).map((b) => ({ ...b, amount: leftOf(b).toFixed(2), full: Number(b.amount) }));
     const pendingLoans = loans.filter((l) => l.n < l.of && l.last_paid_month !== cur);
     const pendingFixed =
       pendingBills.reduce((s, b) => s + toArs(Number(b.amount), b.currency), 0) + pendingLoans.reduce((s, l) => s + Number(l.installment), 0);
@@ -94,5 +96,5 @@ export function useSummary() {
     return { toArs, isCurrent, budgets, tightInput, tight, endOfMonth, freeAfterPlan, plannedPayments, cardsPlanned, availNet, prevYm, S, P, C, pendingFixed, pendingBills, pendingLoans, reserve, income, plan, interest, projectedOut, saveRate, prevSaveRate };
     // customCategories: la lista de categorías cambia al crear una propia.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [month, months, user, transactions, bills, cards, loans, isBillPaid, rate, budgetFor, customCategories]);
+  }, [month, months, user, transactions, bills, cards, loans, isBillPaid, billPaidAmount, rate, budgetFor, customCategories]);
 }

@@ -18,7 +18,7 @@ const joinNames = (l: string[]) => (l.length < 2 ? (l[0] ?? "") : `${l.slice(0, 
 /** Presupuesto del mes: límite por categoría (editable), gastado y restante. */
 export function BudgetView() {
   const { month, isPastMonth, flash } = useShell();
-  const { transactions, budgetFor, saveBudget, rate, deleteCategory, bills, isBillPaid } = useData();
+  const { transactions, budgetFor, saveBudget, rate, deleteCategory, bills, isBillPaid, billPaidAmount } = useData();
   const removeCategory = async (id: string, name: string) => {
     if (await deleteCategory(id)) flash(`Borramos ${name}`);
   };
@@ -27,7 +27,8 @@ export function BudgetView() {
   // Comprometido: gastos fijos de este mes que todavía no pagaste (no son gasto todavía, pero ya están previstos).
   const committedBy: Record<string, number> = {};
   if (!isPastMonth)
-    for (const bl of bills) if (!isBillPaid(bl.id, month)) committedBy[bl.category_id] = (committedBy[bl.category_id] ?? 0) + toArs(Number(bl.amount), bl.currency);
+    for (const bl of bills)
+      if (!isBillPaid(bl.id, month)) committedBy[bl.category_id] = (committedBy[bl.category_id] ?? 0) + toArs(Math.max(0, Number(bl.amount) - billPaidAmount(bl.id, month)), bl.currency);
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
 
   // Primero las que están más cerca del límite; las que no tienen límite, al final.

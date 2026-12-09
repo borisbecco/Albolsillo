@@ -25,4 +25,17 @@ run("Gastos fijos", async ({ check }) => {
   // Deshacer el pago devuelve la plata
   const un = await u.call("DELETE", `/bills/${bill.id}/pay?month=${month}`);
   check("deshacer devuelve la plata", un.body.account?.balance === "100000.00", JSON.stringify(un.body));
+
+  // Pago parcial (p. ej. expensas en dos veces)
+  let p = await u.call("POST", `/bills/${bill.id}/pay`, { month, amount: "5000" });
+  check("pago parcial: no queda pagado", p.status === 201 && p.body.complete === false && p.body.paid_amount === "5000.00", JSON.stringify(p.body).slice(0, 200));
+  check("pago parcial: descuenta solo esa parte", p.body.account?.balance === "95000.00");
+  const b2 = await u.get("/me/bootstrap");
+  check("pago parcial: sigue pendiente", !b2.bill_payments.some((x) => x.bill_id === bill.id && x.month === month));
+  p = await u.call("POST", `/bills/${bill.id}/pay`, { month });
+  check("pagar el resto: completa", p.body.complete === true && p.body.paid_amount === "9900.00" && p.body.transaction?.amount === "4900.00", JSON.stringify(p.body).slice(0, 200));
+  check("pagar el resto: descuenta lo que faltaba", p.body.account?.balance === "90100.00");
+  check("ya pagado no se paga de nuevo", (await u.call("POST", `/bills/${bill.id}/pay`, { month })).status === 409);
+  const un2 = await u.call("DELETE", `/bills/${bill.id}/pay?month=${month}`);
+  check("deshacer borra los dos pagos", un2.body.account?.balance === "100000.00", JSON.stringify(un2.body));
 });

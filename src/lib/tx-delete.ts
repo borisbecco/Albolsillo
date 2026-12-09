@@ -28,7 +28,12 @@ async function undoEffects(db: Db, tx: Transaction) {
   }
 
   // Pago de un gasto fijo: vuelve a quedar pendiente (se conserva el vínculo para poder restaurarlo).
-  if (tx.billId) await db.billPayment.updateMany({ where: { transactionId: tx.id, deletedAt: null }, data: { deletedAt: new Date() } });
+  // (con pagos parciales, cualquiera de los pagos del mes que se borre lo deja pendiente otra vez).
+  if (tx.billId)
+    await db.billPayment.updateMany({
+      where: { billId: tx.billId, month: tx.date.toISOString().slice(0, 7), deletedAt: null, paused: false },
+      data: { deletedAt: new Date() },
+    });
 
   // Pago del resumen de una tarjeta: se descuenta de lo pagado del ciclo.
   if (tx.type === "card_payment" && tx.cardId) {

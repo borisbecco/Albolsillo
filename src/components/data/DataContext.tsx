@@ -492,7 +492,14 @@ export function DataProvider({ initial, children }: { initial: Bootstrap; childr
     [customCategories, applyCategories, fail],
   );
 
+  const billPaidAmount = useCallback(
+    (billId: string, month: string) =>
+      transactions.filter((t) => t.bill_id === billId && t.date.startsWith(month)).reduce((s, t) => s + Number(t.gross_amount), 0),
+    [transactions],
+  );
+
   const value: Omit<Data, "demo" | "duplicates"> = {
+    billPaidAmount,
     customCategories,
     createCategory,
     deleteCategory,

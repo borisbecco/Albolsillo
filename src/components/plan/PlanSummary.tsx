@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { PartialPay, billPaidMessage } from "@/components/debts/PartialPay";
 import { formatMoney } from "@/lib/money";
 import { MONTH_FULL, currentMonth } from "@/lib/month";
 import { merchantDomain } from "@/lib/merchants";
@@ -17,13 +19,14 @@ import p from "./plan.module.css";
 export function PlanSummary() {
   const { user, flash, setDebtSheet, isPastMonth } = useShell();
   const { cards, toDisplay, payBill } = useData();
+  const [partialFor, setPartialFor] = useState<string | null>(null);
   const { plan, pendingBills, pendingLoans, reserve, freeAfterPlan } = useSummary();
   const fmt = (n: number) => formatMoney(toDisplay(n, "ARS"), user.display_currency);
   const month = currentMonth();
   const mName = MONTH_FULL[Number(month.slice(5)) - 1].toLowerCase();
   const last = daysInMonth(month);
 
-  type Row = { key: string; day: number; node: React.ReactNode };
+  type Row = { key: string; day: number; node: React.ReactNode; extra?: React.ReactNode };
   const rows: Row[] = [
     ...pendingBills.map((b) => {
       const day = Math.min(b.due_day, last);
@@ -37,21 +40,31 @@ export function PlanSummary() {
               <strong>{b.name}</strong>
               <span>
                 Vence el {day} de {mName}
+                {b.full > Number(b.amount) ? ` · pagaste ${formatMoney(b.full - Number(b.amount), b.currency)} de ${formatMoney(b.full, b.currency)}` : ""}
               </span>
             </span>
             <span className={p.payAmt}>{formatMoney(Number(b.amount), b.currency)}</span>
+            {!isPastMonth && (
+              <button className={p.partLink} onClick={() => setPartialFor(partialFor === b.id ? null : b.id)} title="Pagar una parte (p. ej. expensas en dos veces)">
+                Una parte
+              </button>
+            )}
             <button
               className={p.payBtn}
               disabled={isPastMonth}
               onClick={async () => {
                 const r = await payBill(b.id, month);
-                if (r) flash(typeof r === "object" ? `${b.name} pagado: lo descontamos de ${r.account}` : `${b.name} marcado como pagado`, "gasto");
+                if (r) flash(billPaidMessage(b.name, r, b.full, b.currency), "gasto");
               }}
             >
-              Ya lo pagué
+              {b.full > Number(b.amount) ? "Pagar el resto" : "Ya lo pagué"}
             </button>
           </div>
         ),
+        extra:
+          partialFor === b.id ? (
+            <PartialPay billId={b.id} name={b.name} total={b.full} left={Number(b.amount)} currency={b.currency} month={month} onDone={() => setPartialFor(null)} />
+          ) : null,
       };
     }),
     ...pendingLoans.map((l) => {
@@ -137,7 +150,7 @@ export function PlanSummary() {
 
       <div className={p.summaryBlock}>
         <strong className={p.summaryTitle}>Qué tenés que pagar</strong>
-        {rows.length ? rows.map((r) => <div key={r.key}>{r.node}</div>) : <span className={p.summaryEmpty}>Estás al día con todo lo de {mName}.</span>}
+        {rows.length ? rows.map((r) => <div key={r.key}>{r.node}{r.extra}</div>) : <span className={p.summaryEmpty}>Estás al día con todo lo de {mName}.</span>}
         {usdBills && <small className={p.summaryNote}>Los gastos fijos en dólares se muestran en dólares.</small>}
       </div>
 

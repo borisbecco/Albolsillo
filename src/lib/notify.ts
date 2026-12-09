@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { categoriesOf } from "./user-categories";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/db";
@@ -54,7 +55,10 @@ export async function buildNotice(userId: string, today = todayAR()): Promise<No
   const byCat: Record<string, number> = {};
   for (const t of txs) if (t.type === "out") byCat[t.categoryId] = (byCat[t.categoryId] ?? 0) + toArs(Number(t.amount), t.currency);
   const paid = new Set(payments.map((p) => p.billId));
-  const pending = bills.filter((b) => !paid.has(b.id));
+  // Pagos parciales del mes: se descuentan de lo que falta.
+  const partial: Record<string, number> = {};
+  for (const t of txs) if (t.billId) partial[t.billId] = (partial[t.billId] ?? 0) + Number(t.grossAmount);
+  const pending = bills.filter((b) => !paid.has(b.id) && Number(b.amount) - (partial[b.id] ?? 0) > 0.5).map((b) => ({ ...b, amount: new Prisma.Decimal(Math.max(0, Number(b.amount) - (partial[b.id] ?? 0))) }));
   const pendingLoans = loans.filter((l) => l.n < l.of && l.lastPaidMonth !== month);
   const pendingFixed =
     pending.reduce((s, b) => s + toArs(Number(b.amount), b.currency), 0) + pendingLoans.reduce((s, l) => s + Number(l.installment), 0);

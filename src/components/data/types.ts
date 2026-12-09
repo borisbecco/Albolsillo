@@ -135,8 +135,13 @@ export type Data = {
   deleteCard: (id: string) => Promise<boolean>;
   saveBill: (id: string | null, b: BillDraft) => Promise<boolean>;
   deleteBill: (id: string) => Promise<boolean>;
-  /** Marca pagado; si salió de una cuenta, devuelve su nombre (para el aviso). */
-  payBill: (billId: string, month: string) => Promise<boolean | { account: string }>;
+  /**
+   * Paga un gasto fijo: todo lo que falta o, con `amount`, una parte (p. ej. expensas en dos veces).
+   * Devuelve la cuenta de la que salió, si quedó pagado del todo y cuánto lleva pagado en el mes.
+   */
+  payBill: (billId: string, month: string, amount?: string) => Promise<false | { account: string | null; complete: boolean; paid: number }>;
+  /** Lo pagado de un gasto fijo en el mes (suma de sus pagos, también los parciales). */
+  billPaidAmount: (billId: string, month: string) => number;
   /** Pausa una suscripción este mes (cuenta como resuelta, sin movimiento). */
   pauseBill: (billId: string, month: string) => Promise<boolean>;
   unpayBill: (billId: string, month: string) => Promise<boolean>;

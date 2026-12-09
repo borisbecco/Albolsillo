@@ -86,18 +86,20 @@ export function useDebts(core: Core, initial: Bootstrap) {
   );
 
   const payBill = useCallback(
-    async (billId: string, month: string) => {
+    async (billId: string, month: string, amount?: string) => {
       try {
-        const res = await api<{ transaction: TxDto; account: AccountDto | null }>(`/bills/${billId}/pay`, {
+        const res = await api<{ transaction: TxDto; account: AccountDto | null; complete: boolean; paid_amount: string }>(`/bills/${billId}/pay`, {
           method: "POST",
-          body: JSON.stringify({ month, today: todayAR() }),
+          body: JSON.stringify({ month, today: todayAR(), ...(amount && { amount }) }),
         });
-        setBillPayments((l) => [...l.filter((p) => !(p.bill_id === billId && p.month === month)), { bill_id: billId, month, transaction_id: res.transaction.id }]);
+        // Solo queda pagado cuando lo pagado cubre el monto (si no, fue un pago parcial).
+        if (res.complete)
+          setBillPayments((l) => [...l.filter((p) => !(p.bill_id === billId && p.month === month)), { bill_id: billId, month, transaction_id: res.transaction.id }]);
         setTransactions((l) => sortTx([{ ...res.transaction, status: "synced" }, ...l]));
         replaceAccount(res.account);
         // El gasto fijo queda con esa cuenta para la próxima.
         if (res.account) setBills((l) => l.map((b) => (b.id === billId ? { ...b, account_id: res.account!.id } : b)));
-        return res.account ? { account: res.account.name } : true;
+        return { account: res.account?.name ?? null, complete: res.complete, paid: Number(res.paid_amount) };
       } catch (e) {
         fail(e, "No pudimos marcarlo como pagado. Probá de nuevo.");
         return false;

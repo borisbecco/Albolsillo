@@ -27,7 +27,7 @@ export const daysInMonth = (ym: string) => {
 
 /** Vencimientos del mes: gastos fijos y préstamos (con su pago) y tarjetas (saldo a pagar). */
 export function useObligations(month: string): Obligation[] {
-  const { bills, cards, loans, isBillPaid, rate } = useData();
+  const { bills, cards, loans, isBillPaid, billPaidAmount, rate } = useData();
   return useMemo(() => {
     const last = daysInMonth(month);
     const list: Obligation[] = [
@@ -37,7 +37,8 @@ export function useObligations(month: string): Obligation[] {
         id: b.id,
         name: b.name,
         day: Math.min(b.due_day, last),
-        amount: Number(b.amount),
+        // Si pagaste una parte, queda lo que falta.
+        amount: isBillPaid(b.id, month) ? Number(b.amount) : Math.max(0, Number(b.amount) - billPaidAmount(b.id, month)),
         currency: b.currency,
         categoryId: b.category_id,
         bank: null,
@@ -78,7 +79,7 @@ export function useObligations(month: string): Obligation[] {
         })),
     ];
     return list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name));
-  }, [bills, cards, loans, isBillPaid, month, rate]);
+  }, [bills, cards, loans, isBillPaid, billPaidAmount, month, rate]);
 }
 
 /** Etiqueta y color del vencimiento respecto de hoy. */

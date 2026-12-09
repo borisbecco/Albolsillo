@@ -1389,3 +1389,15 @@ button.compareRow:hover {
     padding-left: 0;
   }
 }
+
+.partLink {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}

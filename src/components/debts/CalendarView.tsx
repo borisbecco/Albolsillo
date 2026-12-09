@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/shell/EmptyState";
 import { useShell } from "@/components/shell/ShellContext";
 import { CatIcon } from "@/components/tx/parts";
 import { daysInMonth, dueInfo, useObligations, type Obligation } from "./obligations";
+import { billPaidMessage } from "./PartialPay";
 import c from "./calendar.module.css";
 
 const WD = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -73,7 +74,7 @@ export function CalendarView() {
         : o.paid
           ? await unpayBill(o.id, month)
           : await payBill(o.id, month);
-    if (ok && !o.paid) flash(typeof ok === "object" ? `${o.name} pagado: lo descontamos de ${ok.account}` : `${o.name} marcado como pagado`, "gasto");
+    if (ok && !o.paid) flash(typeof ok === "object" ? billPaidMessage(o.name, ok, o.amount, o.currency) : `${o.name} marcado como pagado`, "gasto");
   };
 
   const row = (o: Obligation, withDate = false) => {

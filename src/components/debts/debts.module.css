@@ -974,3 +974,98 @@ button.face {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Pago parcial de un gasto fijo */
+.partialLink,
+.partLink {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.partial {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px 52px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--elev);
+}
+
+.partial label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.partialInput {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.partialInput:focus-within {
+  border-color: var(--acc);
+}
+
+.partialInput input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+
+.partial small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.partialBtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.partialBtns button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.partialBtns button[data-primary] {
+  border-color: transparent;
+  background: var(--acc);
+  color: var(--onacc);
+}
+
+@media (max-width: 759px) {
+  .partial {
+    margin-left: 0;
+  }
+}

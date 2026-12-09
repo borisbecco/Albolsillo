@@ -1,5 +1,6 @@
 "use client";
 
+import { PartialPay, billPaidMessage } from "./PartialPay";
 import { useState } from "react";
 import { CATEGORY_BY_ID } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
@@ -20,7 +21,8 @@ import d from "./debts.module.css";
 
 export function DebtsView() {
   const { month, isPastMonth, flash, setDebtSheet, setImportFor } = useShell();
-  const { cards, bills, loans, installments, isBillPaid, payBill, unpayBill, toDisplay, user } = useDebtsData();
+  const { cards, bills, loans, installments, isBillPaid, billPaidAmount, payBill, unpayBill, toDisplay, user } = useDebtsData();
+  const [partialFor, setPartialFor] = useState<string | null>(null);
   const [busyBill, setBusyBill] = useState<string | null>(null);
   const mShort = MONTH_SHORT[Number(month.slice(5)) - 1];
 
@@ -33,11 +35,12 @@ export function DebtsView() {
     setBusyBill(id);
     const ok = paid ? await unpayBill(id, month) : await payBill(id, month);
     setBusyBill(null);
-    if (ok && !paid) flash(typeof ok === "object" ? `${name} pagado: lo descontamos de ${ok.account}` : `${name} marcado como pagado`, "gasto");
+    const b = bills.find((x) => x.id === id);
+    if (ok && typeof ok === "object" && b) flash(billPaidMessage(name, ok, Number(b.amount), b.currency), "gasto");
   };
 
   const pending = bills.filter((b) => !isBillPaid(b.id, month));
-  const pendingTotal = pending.reduce((s, b) => s + toDisplay(Number(b.amount), b.currency), 0);
+  const pendingTotal = pending.reduce((s, b) => s + toDisplay(Math.max(0, Number(b.amount) - billPaidAmount(b.id, month)), b.currency), 0);
 
   return (
     <div className={d.wrap}>
@@ -202,8 +205,13 @@ export function DebtsView() {
           {bills.map((b) => {
             const paid = isBillPaid(b.id, month);
             const due = dueInfo(month, b.due_day, paid);
+            // Pago parcial: lo pagado en el mes y lo que falta.
+            const paidAmt = paid ? Number(b.amount) : billPaidAmount(b.id, month);
+            const left = Math.max(0, Number(b.amount) - paidAmt);
+            const partial = !paid && paidAmt > 0;
             return (
-              <div key={b.id} className={d.row}>
+              <div key={b.id}>
+              <div className={d.row}>
                 <TxIcon categoryId={b.category_id} domain={merchantDomain(b.name)} />
                 <button className={d.rowMain} onClick={() => setDebtSheet({ kind: "bill", id: b.id })}>
                   <strong>{b.name}</strong>
@@ -212,10 +220,15 @@ export function DebtsView() {
                     {b.auto_debit ? " · débito automático" : ""}
                   </span>
                   <span className={d.rowSub} style={{ color: due.color, width: "100%" }}>
-                    {due.label}
+                    {partial ? `Pagaste ${formatMoney(paidAmt, b.currency)} de ${formatMoney(Number(b.amount), b.currency)} · ${due.label}` : due.label}
                   </span>
                 </button>
-                <span className={d.amount}>{formatMoney(Number(b.amount), b.currency)}</span>
+                <span className={d.amount}>{formatMoney(partial ? left : Number(b.amount), b.currency)}</span>
+                {!paid && !isPastMonth && (
+                  <button className={d.partialLink} onClick={() => setPartialFor(partialFor === b.id ? null : b.id)} title="Pagar una parte (p. ej. expensas en dos veces)">
+                    Una parte
+                  </button>
+                )}
                 <button
                   className={d.pay}
                   aria-pressed={paid}
@@ -223,8 +236,12 @@ export function DebtsView() {
                   title={isPastMonth ? "En un mes pasado no se puede cargar nada" : paid ? "Deshacer el pago" : "Marcar como pagado"}
                   onClick={() => togglePay(b.id, b.name, paid)}
                 >
-                  {paid ? "✓ Pagado" : "Marcar pago"}
+                  {paid ? "✓ Pagado" : partial ? "Pagar el resto" : "Marcar pago"}
                 </button>
+              </div>
+              {partialFor === b.id && (
+                <PartialPay billId={b.id} name={b.name} total={Number(b.amount)} left={left} currency={b.currency} month={month} onDone={() => setPartialFor(null)} />
+              )}
               </div>
             );
           })}

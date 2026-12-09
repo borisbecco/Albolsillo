@@ -19,7 +19,7 @@ const pctS = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n * 100).toFixed(
 
 export function ReportsView() {
   const { month, months, setMonth, user, flash } = useShell();
-  const { transactions, bills, isBillPaid, ipc, rate, toDisplay, budgetFor } = useData();
+  const { transactions, bills, isBillPaid, billPaidAmount, ipc, rate, toDisplay, budgetFor } = useData();
   const [real, setReal] = useState(false);
   const cur = user.display_currency;
   const nowYm = currentMonth();
@@ -27,7 +27,7 @@ export function ReportsView() {
 
   const data = useMemo(() => {
     const toArs = (n: number, c: "ARS" | "USD") => (c === "USD" ? (rate ? n * rate : 0) : n);
-    const pendingFixed = bills.filter((b) => !isBillPaid(b.id, nowYm)).reduce((s, b) => s + toArs(Number(b.amount), b.currency), 0);
+    const pendingFixed = bills.filter((b) => !isBillPaid(b.id, nowYm)).reduce((s, b) => s + toArs(Math.max(0, Number(b.amount) - billPaidAmount(b.id, nowYm)), b.currency), 0);
 
     // IPC por mes: oficial si está publicado; si no, estimado con el promedio de los últimos 3 publicados.
     const official = new Map(ipc.map((x) => [x.month, x.value]));
@@ -43,7 +43,7 @@ export function ReportsView() {
       return { ym, inc: t.inc, out: t.out, committed: ym === nowYm ? pendingFixed : 0, rawOut: t.out, byCat: t.byCat };
     });
     return { toArs, ipcOf, factor, hist };
-  }, [transactions, bills, isBillPaid, ipc, rate, months, nowYm]);
+  }, [transactions, bills, isBillPaid, billPaidAmount, ipc, rate, months, nowYm]);
 
   if (!transactions.length) return <EmptyState copy={EMPTY.rep!} />;
 
